@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<head>
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1">-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link  rel="stylesheet" href="https://stagingui.geotabreports.com/static/Zenith/index.css">
+  
+</head>
+<body>
+<!-- =============== / Spinner For data proccessing ===========================-->
+<div style="
+position:fixed;
+top:0px;
+background:rgb(60, 60, 60,.7);
+height:100vh;
+width:100vw;
+padding:0px;
+margin:0px;
+z-index:9999999;
+opecity:0.5;
+display:grid;
+place-items:center;
+align-content: center;
+gap: 20px;
+"
+id="please_wait" >
+
+<div class="spinner-border text-info " role="status" id="loader2" style="font-size: 30px;height:100px;width:100px;">
+    
+</div>
+<h4 style="color:#0dcaf0 !important;">Fetching data..</h4>
+
+</div>
+<!-- =============== / Spinner For data proccessing ===========================-->
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="row  pb-1" style="position:sticky;top:0;z-index:9999 !important;background-color:#ffffff">
+        <div class="col-md-12" style="padding: 5px;text-align:center;width:100%;background-color:#0e0d0d;color:#ffffff;">
+           <span 
+                class="p-2" 
+                id="username" 
+                style="width: 100%;font-size:18px;font-weight:bold;text-align:center;color:#ffffff !important;">
+            </span>
+        </div>
+
+        <div class="col-md-12">
+            <div style="display: flex; justify-content:space-between; align-items:center;padding:6px">
+            <h2 class="heading-01-mobile" style="font-weight: 500;" 
+            >RailWorks</h2>
+            
+            <span id="back-btn" style="text-align:right;width:100%;display:block;display:none">
+                <a onclick="home_page()" style="color: var(--accents-error--detail); font-size: 18px;"><u>Back</u></a>
+            </span>
+        </div>
+            <div class="dropdown" style="padding:6px 6px;
+            display: flex;
+            width:100%;
+            align-items: center;">
+
+            <select class="select_tabs " 
+            id="select_tabs" 
+            onchange="change_tabs()" 
+
+            style="width: 100%;
+                    background-color: var(--action-primary--default);
+                    padding: 12px;
+                    border-radius: 10px;
+                    color: var(--text-reverse-primary);
+                    border:none;
+                    font-size:16px;
+                    font-weight:500;
+                    font-family: var(--main-font), sans-serif;">
+
+              <a  onclick="home_page()"> <option value="home">Home</option> </a>
+              <a  onclick="getNotifications()"> <option value="getNotifications">Actions Required</option></a>
+              <a  onclick="pdfs()"> <option value="pdfs">Vehicle Documents</option></a>
+              <a  onclick="driver_documents()"> <option value="driver_documents">Driver Documents</option></a>
+              <a  onclick="gallery()"> <option value="gallery">Driver Photos</option></a>
+            </select>
+            
+        </div>
+            <div style="padding: 6px;"> 
+                    
+                    <div style="
+                    min-height:3.2rem;
+                    width:100%;
+                      background: #E6EBEF;
+                    padding:6px 0px;
+                    display: none;
+                    width:100%;
+                    align-items: center;
+                    padding:10px;
+                    border-radius: 10px;
+                    gap:5px;" 
+                    id="open_file">  
+                        <form>
+                            <div class="row" style="display: flex;  justify-content: center; align-items:center;">
+
+                                
+                                    <div class="col-md-12 mt-2">
+                                        <input type="file" id="image" name="image"  multiple class="form-control" />
+                                        <div id="uloading_info" style="font-size:11px;width:100%;padding:5px 0px;"></div>
+                                        <div id="valid_info"   class="body-04" style="width:100%;padding:5px 0px;">Note: The allowed image formats are jpg, jpeg, pdf, PDF, docx, csv, xlsx or png and image size must be less than 10MB. </div>
+                                    </div>
+
+                                    <div class="col-md-12 mt-2">
+                                        <select name="driver_photos_dpd" id="driver_photos_dpd" class="form-control text-center">
+                                        </select>
+                                    </div>
+                                    <div class="col-md-12 mt-2" id="upload_btns" >
+                                              
+                                            
+
+                                            <div class="col-md-12 me-2" style="display: block;">
+                                                <center>
+                                                    <button type="button" onclick="upload_doc()" id="save_upload" 
+                                                    style="padding: 5px 10px;
+                                                    font-size: 14px;
+                                                    background-color: var(--action-primary--default);
+                                                    color: var(--text-reverse-primary);
+                                                    border: none;
+                                                    border-radius: 4px;
+                                                    margin-bottom:5px;
+                                                    margin-top:5px;
+                                                    cursor: pointer;">
+                                                    
+                                                    Save</button>
+
+                                                    <button type="reset" id="reset_frm_btn" style="padding: 5px 10px;
+                                                    font-size: 14px;
+                                                    background-color: var(--action-secondary--default);
+                                                    color: var(--text-reverse-primary);
+                                                    border: none;
+                                                    border-radius: 4px;
+                                                    margin-bottom:5px;
+                                                    margin-top:5px;
+                                                    cursor: pointer;">
+                                                    Reset
+                                                    </button>
+
+                                                </center>
+                                            </div>
+                                        
+                                        
+                                   
+
+                                    <!-- <button type="button"  style="height:fit-content;width:fit-content;border-radius:50%;background:red;color:white;border:none;position:absolute;top:-5px;right:0;"  onclick="document.getElementById('open_file').style.display='none';document.getElementById('close_file').style.display='block';document.getElementById('open_gallery').style.display='block';" id="close_frm_btn">&#x2715</button> -->
+                                    </div>
+                                
+                            </div>
+                        </form>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+    <!-- Page Header End -->
+
+
+    <!-- Scores Tab -->
+    <div class="row mt-2">
+        <div class="tabs_div"
+             id="tabs_div" 
+             >
+          
+        
+<!-- Notifications Tab -->
+<div class="notifications zen-button--secondary" 
+ id="notifications_tab" 
+ onclick="notifications()" 
+ style="padding:14px;
+ width:100%;
+ background-color: var(--backgrounds-content-1);
+ color: var(--text-primary);
+ border-radius: 10px;
+ display: flex;
+ margin-bottom: 15px;
+ border: 1px solid var(--borders-general);
+ ">
+         
+ <div 
+ class="full_tab heading-01-mobile" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+    <span>Actions Required</span>
+    
+    <span 
+      class="circle" 
+      id="notifications_tab_count" 
+      style="height: 30px;
+             width: 30px;
+             border-radius: 50%;
+             background-color: var(--accents-error--detail); 
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             font-weight: 500;
+             font-size: 12px;
+             font-family: var(--main-font), sans-serif;
+             color: #e6e3e3;">
+      NA
+    </span>
+  </div>
+
+</div>
+<!--Notifications  End -->   
+
+
+        
+
+       
+        
+        
+        
+        <!--Vehicle Documents   -->
+            <div 
+                class="score_card zen-button--secondary" 
+                id="scorecard_attachments_tab" 
+                onclick="pdfs()"  
+                style="padding:14px;
+                width:100%;
+                background-color: var(--backgrounds-content-1);
+                color: var(--text-primary);
+                border-radius: 10px;
+                display: flex;
+                margin-bottom: 15px;
+                border: 1px solid var(--borders-general);
+                ">
+                <div class="full_tab heading-01-mobile" 
+              >
+                        Vehicle Documents  
+                        </div>
+            </div>
+        <!-- Vehicle Documents End -->
+        
+        <!--Driver Documents   -->
+            <div 
+                class="score_card zen-button--secondary" 
+                id="driver_documents_tab" 
+                onclick="driver_documents()"  
+                style="padding:14px;
+        width:100%;
+        background-color: var(--backgrounds-content-1);
+        color: var(--text-primary);
+        border-radius: 10px;
+        display: flex;
+        margin-bottom: 15px;
+        border: 1px solid var(--borders-general);
+        ">
+            <div class="full_tab heading-01-mobile" 
+         >          
+            Driver Documents  
+                        </div>
+            </div>
+        <!-- Driver Documents End -->
+        
+
+        <!-- Driver Photos -->
+        <div  
+        class="score_card zen-button--secondary" 
+        id="scorecard_attachments_tab" 
+        onclick="gallery()"  
+        style="padding:14px;
+        width:100%;
+        background-color: var(--backgrounds-content-1);
+        color: var(--text-primary);
+        border-radius: 10px;
+        display: flex;
+        margin-bottom: 15px;
+        border: 1px solid var(--borders-general);
+        ">
+            <div class="full_tab heading-01-mobile" 
+                    >
+                Driver Photos
+            </div>
+        </div>
+        <!-- Driver Photos End -->
+        </div>
+    </div>
+    <!-- Scores Tab End -->
+
+
+
+
+
+
+
+
+    <!-- Gallery -->
+    <div id="gallery" style=" padding: 10px;
+    cursor: pointer;display:none;" >
+        <h3 id="Gallery_title" class="heading-02"
+        style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;"
+                >
+                Driver Photos <span onclick="gallery()" style="color: var(--accents-success--detail); 
+                 font-size:18px;">
+
+                <u>Refresh</u></span>
+        </h3>
+        <div style="width:100%; display:flex; flex-wrap:wrap; justify-content:space-between;" id="gallery_container">
+    
+            
+        </div>
+        
+    </div>
+    <!-- Gallery end -->
+    
+    <!-- PDFs -->
+    <div id="pdfs" style=" padding: 10px;
+    cursor: pointer;display:none;" >
+        <h3 id="pdfs_title"  class="heading-02"
+        style="
+                display: flex;
+    justify-content: space-between;
+    align-items:center;"
+                >
+                Vehicle Documents <span onclick="pdfs()" style="color: var(--accents-success--detail); font-size:18px;"><u>Refresh</u></span>
+        </h3>
+        <div style="
+                
+                  padding:10px;
+                  background-color: #E6EBEF;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  color: black;
+                  border-radius: 10px;
+                  
+        " 
+        id="drierPdfCategory"
+         >
+        
+        </div>
+        
+
+        <div style="min-height: fit-content;background:taranparent;  gap:1rem;flex-wrap:wrap; border-radius:10px;justify-content:center;" id="pdf_container"> 
+        </div>
+    </div>
+    <!-- PDFs end -->
+    
+    
+
+    <div id="pdf_iframes">
+                
+    </div>
+
+
+    <!--DRIVER  DOCUMENTS -->
+    <div id="driver_documents" style=" padding: 10px;
+    cursor: pointer;display:none;" >
+        <h3 id="driver_documents_title" class="heading-02" 
+        style=" 
+                display: flex;
+                justify-content: space-between;
+                align-items:center;"
+
+                >
+                Driver Documents <span onclick="driver_documents()" style="color: var(--accents-success--detail); font-size:18px;"><u>Refresh</u></span>
+        </h3>
+        <div style="
+                
+                  padding:10px;
+                  background-color: #E6EBEF;
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  color: black;
+                  border-radius: 10px;
+                  
+        " 
+        id="driver_documentsCategory"
+         >
+        
+        </div>
+        <div id="driver_documents_iframes">
+                
+        </div>
+
+        <div style="min-height: fit-content;background:taranparent;  gap:1rem;flex-wrap:wrap; border-radius:10px;justify-content:center;" id="driver_documents_container"> 
+        </div>
+    </div>
+    <!--/DRIVER  DOCUMENTS -->
+
+
+
+    <!-- notifications -->
+    <div id="notifications" style=" padding: 10px;
+    cursor: pointer;display:none;" >
+        <!-- <h3 id="decription" style=" margin-top: 1px;margin-bottom: 10px;font-size:20px;font-weight:bold;">Notifications</h3> -->
+        <h3 id="decription" class="heading-02" style="
+        display: flex;
+        justify-content: space-between;
+        align-items:center;"
+    
+        >Actions Required 
+            <span onclick="getNotifications('refresh')" style="color: var(--accents-success--detail); font-size:18px;"><u>Refresh</u></span>
+        </h3>
+
+        <table class="table" style=" width:100%;
+            border-radius: 10px;
+            border-collapse: collapse;
+            background: #E6EBEF;
+            color: #000000;
+            margin-top: 15px;
+            margin-bottom: 15px;font-size:18px;">
+                <tbody id="all_notifications">
+                </tbody>
+            </table>
+        
+    </div>
+    <!-- notifications -->
+
+    <!-- Action Required End -->
+    
+</div>
+<!-- Container fluid end -->
+
+
+<div>
+    
+    <script>
+
+        function redirectUrl(url)
+        {
+            // window.open(this.href, '_blank');
+            //window.location.href =url;
+        }
+
+        function copyToClipboard(e,text) {
+            let allbtn =document.querySelectorAll('.copyUrl');
+            allbtn.forEach(element => {
+                                        element.style.border = '2px dotted #2d74f7';  // Change background color to green
+                                        element.style.color = '#2d74f7'; 
+                                      });
+
+            e.preventDefault();  // Prevent the anchor tag's default behavior (navigation)
+            e.stopPropagation(); // Stop the event from bubbling up to the parent anchor tag
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    console.log('Text copied to clipboard:', text);
+                    const button = e.target;  // Get the button that was clicked
+                    button.style.border = '1px dashed #00cd00';  // Change background color to green
+                    button.style.color = '#00cd00'; 
+                    button.style.fontWeight = 'bold'; 
+                    button.innerHTML = 'Copied'; 
+                    // alert('Copied to clipboard!');
+                })
+                .catch(err => {
+                    console.error('Failed to copy text: ', err);
+                });
+}
+
+
+
+        var username='';
+         //Action Required Starts
+        var history_data='';
+        var deviceId='';
+        var base_url='http://localhost:8000/';
+        // var base_url='https://geotabreports.com/';
+        // var base_url='https://zenith.geotabreports.com/';
+        // var base_url='https://stagingui.geotabreports.com/';
+        // var base_url='https://zenithapi.ityogistech.com/';
+        var image_base_url='http://localhost:8000/uploads/driver_documents/';
+        // var image_base_url='https://zenithapi.ityogistech.com/uploads/driver_documents/';
+        var add_ins_name='Railworks | JS error'
+        var error_url='';
+
+        var CurrentDeviceId = '';
+
+        window.addEventListener('load',function()
+        {
+            home_page();
+            //getNotifications();
+        });
+       
+        function home_page()
+        {
+           
+            document.getElementById('scorecard_attachments_tab').style.display='block';
+
+            document.getElementById('tabs_div').style.display='grid';
+            document.getElementById('back-btn').style.display='none';
+            document.getElementById('notifications').style.display='none';
+            document.getElementById('pdfs').style.display='none';
+            document.getElementById('driver_documents').style.display='none';
+            document.getElementById('gallery').style.display='none';
+            document.getElementById('open_file').style.display='none';
+            document.getElementById('select_tabs').options[0].selected = true;
+        }
+    
+ 
+      function change_tabs()
+      {
+        var select_tab=document.getElementById('select_tabs').value;
+        if(select_tab=='home')
+        {
+            home_page();
+        }
+    
+        
+        
+    
+        
+        if(select_tab=='getNotifications')
+        {
+            notifications();
+        }
+        
+        if(select_tab=='gallery')
+        {
+            gallery();
+        }
+
+        if(select_tab=='pdfs')
+        {
+            pdfs();
+        }
+
+        if(select_tab=='driver_documents')
+        {
+            driver_documents();
+        }
+
+      }
+
+
+      async function delete_file(id)
+      {
+          let confirmatin=confirm('Are you sure! you want to delete it ?');
+          if(confirmatin)
+          {
+            
+             document.getElementById('please_wait').style.display='grid';
+           
+            let upload_url=base_url+'scheduler/delete-file?id='+id;
+                await fetch(upload_url, {
+                method: "GET",
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    document.getElementById('please_wait').style.display='none';
+                })
+                .catch((err)=>
+                {
+           
+                    console.log(err.message);
+                    document.getElementById('please_wait').style.display='none';
+                }); 
+
+                gallery();
+          }
+      }
+
+      function pdf_iframe(pdfUrl) {
+        //window.open(pdfUrl,'_blank');
+       // window.location.href= pdfUrl;
+       document.getElementById('pdf_iframes').innerHTML='';
+        document.getElementById('pdf_iframes').innerHTML=`<div style="
+    position: fixed;
+    top: 12.5%;
+    width: 100%;
+    left: 0;
+    z-index: 9999;
+    height: 87vh;
+    right: 0;
+    bottom: 0;
+    margin:0px;
+    padding:20px;
+    background:gray;
+    opacity:1;
+">
+<i class="fa fa-close" style="color:red;font-size: 17px;float:right;margin: 10px;position: fixed;bottom: 0;right: 0;background: #010101;border-radius: 10px;padding: 5px;font-weight: bold;" onClick="Remove_iframe('pdf_iframes')"> Close</i>
+<iframe id="showIframe" src="https://docs.google.com/gview?embedded=true&url=${pdfUrl}" style="width:100%; height:100%;" frameborder="0"  ></iframe>
+<h3 style="
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+        word-wrap: break-word;
+        padding: 38px 20px;
+">If the file does not download, please copy the URL and paste it into your browser's address bar.
+<a href="${pdfUrl}" style="
+    padding: 20px;
+    text-align: center;
+    word-wrap: break-word;
+     height: 100%;
+    width: 100%;
+">${pdfUrl}</a></h3>
+ 
+</div>`;
+
+        }
+
+        function Remove_iframe(elmentID)
+        {
+            document.getElementById(elmentID).innerHTML='';
+        }
+
+      async function gallery()
+      {
+        //Fetch files 
+         document.getElementById('please_wait').style.display='grid';
+         let upload_url=base_url+`scheduler/get-file?username=${username}`;
+                await fetch(upload_url, {
+                method: "GET",
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    
+                    let files_data={}
+                    try{
+                        files_data = JSON.parse(data?.files_data);
+                        console.log('files_data',files_data)
+                      }catch(err)
+                      {
+                        console.log(err.message);
+
+                //driver Logger API starts
+                (async()=>{
+
+                    try{
+                        
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`  
+                        error_url=upload_url
+                        let error_log= `${add_ins_name}| ${error_url} | ${JSON.stringify(err.message)}`
+                        console.log('error_log',error_log)
+
+                        //alert('s')
+                        await fetch(driver_app_logger_url,{
+                            
+                            method:'POST',
+                            headers:{
+                                'Content-Type': 'application/json',
+                            },
+                            body:JSON.stringify(error_log)
+                        });
+                    }
+                    catch(logErr){
+                        console.log('driver app logger error',logErr.message);
+                    }
+                })();
+            //driver Logger API ends
+
+                      }
+
+
+                    let files_div='';
+                    
+
+                    let file_urls='';
+                    let file_icon_url='';
+
+                    let id='';
+                    let file_url_split=[];
+                        files_data.forEach((items,index)=>{
+
+
+                            console.log('file items');
+                            console.log(items);
+
+
+                            file_urls=items?.files;
+                            if(file_urls.length>0)
+                            {
+                                console.log(file_urls)
+                               let file_url_split=file_urls.split('driver_documents/');
+                               file_url=image_base_url+file_url_split[1];
+                               file_split=file_url.split('.');
+                               file_ext=file_split[file_split.length - 1];
+                               file_icon_url=file_url;
+                           
+                               if(file_ext.toLowerCase() == 'csv' || file_ext.toLowerCase() == 'xlsx' || file_ext.toLowerCase() == 'xls' || file_ext.toLowerCase() == 'xlx')
+                               {
+                                //excel icon
+                                  //file_icon_url= 'https://static.vecteezy.com/system/resources/previews/022/100/658/original/microsoft-excel-logo-transparent-free-png.png';
+                                  file_icon_url= 'https://www.freepnglogos.com/uploads/excel-png-logo/supported-platforms-excel-logo-png-3.png';
+                                }
+                              else{
+
+                                  if(file_ext.toLowerCase() == 'docx' || file_ext.toLowerCase() == 'doc')
+                                   {
+                                    //docs icon
+                                      //file_icon_url= 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRa7RB2gtFD0Bij4RGugm8wWspM28tFLO5F9R63dyY&s';
+                                      file_icon_url= 'https://png.pngtree.com/png-vector/20190406/ourmid/pngtree-doc-file-document-icon-png-image_913809.jpg';
+                                   }
+                                   else{
+                                       
+                                       if(file_ext.toLowerCase() == 'pdf')
+                                       {
+                                        //pdf icon
+                                          file_icon_url= 'https://developers.zamzar.com/img/convert/pdf.png';
+                                       }
+                                   }
+                              } 
+                               
+                            }
+                            id=items?.id;
+
+                            
+                            //file_url='https://cdn.pixabay.com/photo/2016/01/03/00/43/upload-1118929_1280.png';
+                           
+
+
+                            files_div+=`<div style="height: auto; width:49%; margin-bottom:10px; background:rgb(255, 255, 255); border-radius:10px; border:1px solid #d9d9d9; padding:5px; position: relative;@media (max-width: 480px) { height: auto;width:100vw; }">
+            
+                                <img src="${file_icon_url}" style='height: 180px; width: 100%; object-fit: cover; border-radius:10px;' >
+                                
+                                <div style="display:flex; flex-wrap: wrap; padding:10px; margin-bottom:10px; justify-content:space-between;">
+
+                                   <div onclick="delete_file('${id}')"><i class="fa fa-trash" style="color:red;"></i></div>
+                                   <div><a href="${file_url}" onclick="redirectUrl('${file_url}')" target="_blank" rel="noopener noreferrer"><i class="fa fa-download" style="color:green;"></i></a></div>
+                                   <div  style="border: 1px dashed #2d74f7; color:#2d74f7; font-size:12px; padding: 3px; border-radius: 10px;
+"class="copyUrl" onclick="copyToClipboard(event,'${file_url}')">Copy URL
+                                    </div>
+                                </div>
+                                
+                                
+                                <div style="
+                                        width: 100%;
+                                        border-top:1px solid #d9d9d9;
+                                        display: flex;
+                                        justify-content: center;
+                                        align-items: center;
+                                        font-size: 12px;
+                                        font-weight:500;
+                                        text-align:center;
+                                        color:#0060a0;
+                                        padding-top:5px;
+                                        transform: translateY(-13px);
+
+                                    ">${(items?.selected_category)}</div>
+
+                                    <div style="
+                                        width: 100%;
+                                        display: flex;
+                                        justify-content: center;
+                                        align-items: center;
+                                        font-size: 11px;
+                                        font-weight:500;
+                                        text-align:center;
+                                        color:#000;
+                                        margin-bottom:5px;
+                                        transform: translateY(-13px);
+
+                                    ">${tmzone(items?.created_at)}</div>
+                                    
+                            </div>`;
+                        });
+                        document.getElementById('gallery_container').innerHTML=files_div;
+                // window.location.reload();
+                document.getElementById('please_wait').style.display='none';
+                })
+                .catch((err)=>
+                {
+                    document.getElementById('please_wait').style.display='none';
+                    console.log(err.message);
+
+            //driver Logger API starts
+                (async()=>{
+
+                    try{
+                        
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`;                
+                     
+
+                        error_url=upload_url
+                        let error_log= `${add_ins_name}| ${error_url} | ${JSON.stringify(err.message)}`
+                        await fetch(driver_app_logger_url,{
+                            
+                            method:'POST',
+                            headers:{
+                                'Content-Type': 'application/json',
+                            },
+                            body:JSON.stringify(error_log)
+                        });
+                    }
+                    catch(logErr){
+                        console.log('driver app logger error',logErr.message);
+                    }
+                })();
+            //driver Logger API ends
+                }); 
+
+                //document.getElementById('please_wait').style.display='none';
+
+
+                // Fetching driver photos starts
+                let photos_url=base_url+`scheduler/get-driver-photos-category`
+                    await fetch(photos_url,{
+                        method:"GET",
+                    })
+                    
+                    .then((response)=>response.json())
+                    .then((data)=>{
+                        console.log('data',data)
+                        let photos_data={}
+                        
+                        try{
+                            photos_data=JSON.parse(data.data)
+                            console.log('photos_data',photos_data)
+                            console.log('photos_data',typeof photos_data)
+                            
+                            let all_photos_catgory_option = "";
+
+                            if(Array.isArray(photos_data)){
+
+                                let all_photos_catgory_option = `<option value="" selected>Select</option>`; 
+
+                            photos_data.forEach((item)=>{
+
+                                //all_photos_catgory_option+=`<option value="${item?.id}">${item?.file_type}</option>`
+                                
+                                all_photos_catgory_option+=`<label>Select</label>
+                                   <option value="${item?.id}">${item?.file_type}</option>`;
+                                console.log('item',item.file_type)
+                            });
+                            document.getElementById('driver_photos_dpd').innerHTML=all_photos_catgory_option;
+                        }
+                        }
+
+                        catch(err){
+                            console.log(err.message)
+
+            //driver Logger API starts
+                (async()=>{
+
+                    try{
+                        
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`; 
+                        error_url=upload_url;
+                        let error_log=`${add_ins_name}|${error_url}|${JSON.stringify(err.message)}`; 
+                        console.log('error_log',error_log);
+
+                        await fetch(driver_app_logger_url,{
+                            method:'POST',
+                            headers:{
+                                'Content-Type': 'application/json',
+                            },
+                            body:JSON.stringify(error_log)
+                        });
+                    }
+                    catch(logErr){
+                        console.log('driver app logger error',logErr.message);
+                    }
+                })();
+            //driver Logger API ends
+
+                        }
+                    })
+
+                // Fetching driver photos end
+
+   
+
+
+    
+       
+
+        // end: Fetch files 
+        document.getElementById('tabs_div').style.display='none';
+        document.getElementById('back-btn').style.display='block';
+        document.getElementById('notifications').style.display='none';
+        document.getElementById('pdfs').style.display='none';
+        document.getElementById('driver_documents').style.display='none';
+        document.getElementById('gallery').style.display='block';
+        document.getElementById('open_file').style.display='block';
+        document.getElementById('select_tabs').options[4].selected = true;
+      }
+      
+      
+      
+      
+      async function pdfs()
+      {
+
+        if(!CurrentDeviceId)
+        {
+            document.getElementById('please_wait').style.display='none';
+            alert('No Vehicle Found');
+             return;
+        }
+
+         document.getElementById('please_wait').style.display='grid';
+         let upload_url=base_url+`scheduler/get-driverPdfs?deviceId=${CurrentDeviceId}`;
+         //let upload_url=base_url+`scheduler/get-driverPdfs?username=${username}`;
+         let CategoryArr=[]
+                await fetch(upload_url, {
+                method: "GET",
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    document.getElementById('please_wait').style.display='none';
+                    let files_data={}
+                    try{
+                        files_data = JSON.parse(data?.files_data);
+                        filesbaseUrl = data?.baseFilePath;
+                      
+                      }catch(err)
+                      {
+                        console.log(err.message);
+
+
+        //driver Logger API starts
+        (async()=>{
+        try{
+
+            const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`;
+
+            error_url=upload_url
+            let error_log=`${add_ins_name}|${error_url}|${JSON.stringify(err.message)}` 
+            console.log('error_log',error_log)
+
+
+            await fetch(driver_app_logger_url,{
+                method:'POST',
+                headers:{
+                    'Content-Type':'application/json',
+                },
+                body:JSON.stringify(error_log)
+            });
+        } 
+        catch(logErr){
+            console.log('driver app logger error',logErr.message);
+        } 
+        })();
+        //driver Logger API ends                
+
+                      }
+
+                    let files_div='';
+                    let all_catgory_option=`<option value="">All Categories</option>`;
+                    
+                    
+
+                    let file_urls='';
+                    let file_icon_url='';
+
+                    let id='';
+                    let file_url_split=[];
+                        files_data.forEach((items,index)=>{
+                            file_urls=`${filesbaseUrl}/${items?.File_name}`;
+                            console.log(file_urls)
+                            if(file_urls.length>0)
+                            {
+                                console.log(file_urls)
+
+                                let file_url_split=file_urls.split('driver_documents/');
+                                file_url=image_base_url+file_url_split[1];
+                                file_split=file_url.split('.');
+                                file_ext=file_split[file_split.length - 1];
+                                file_icon_url=file_url;
+                                
+                       
+                               if(file_ext.toLowerCase() == 'csv' || file_ext.toLowerCase() == 'xlsx' || file_ext.toLowerCase() == 'xls' || file_ext.toLowerCase() == 'xlx')
+                               {
+                                //excel icon
+                                  //file_icon_url= 'https://static.vecteezy.com/system/resources/previews/022/100/658/original/microsoft-excel-logo-transparent-free-png.png';
+                                  file_icon_url= 'https://www.freepnglogos.com/uploads/excel-png-logo/supported-platforms-excel-logo-png-3.png';
+                                }
+                              else{
+
+                                  if(file_ext.toLowerCase() == 'docx' || file_ext.toLowerCase() == 'doc')
+                                   {
+                                    //docs icon
+                                      //file_icon_url= 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRa7RB2gtFD0Bij4RGugm8wWspM28tFLO5F9R63dyY&s';
+                                      file_icon_url= 'https://png.pngtree.com/png-vector/20190406/ourmid/pngtree-doc-file-document-icon-png-image_913809.jpg';
+                                   }
+                                   else{
+                                       
+                                       if(file_ext.toLowerCase() == 'pdf')
+                                       {
+                                        //pdf icon
+                                          file_icon_url= 'https://developers.zamzar.com/img/convert/pdf.png';
+                                       }
+                                   }
+                              } 
+                            }
+                            id=items?.id;
+                            if(!CategoryArr.includes(items?.CategoryID))
+                            {
+                                all_catgory_option+=`
+                                                     <option value="${items?.CategoryID}">${items?.file_category}</option>
+                                                    `;
+                                CategoryArr.push(items?.CategoryID);
+                            }
+                           
+                            let redirectFile=`href="${file_url}" `;
+                            // let redirectFile=`href="intent:${file_url}#Intent;package=com.adobe.reader;end" `;
+                            // try{
+                            //     if(!fileChecker(file_url))
+                            //     {
+                            //         redirectFile=`onclick="()=>{alert('file Not Found');}"`;
+                            //     }
+
+                            // }
+                            // catch(err)
+                            // {
+                            //     console.log(err);
+                            // }
+
+                            
+                            // <a ${redirectFile} onclick="openInAdobeAcrobat('${file_url}')" target="_blank" rel="noopener noreferrer" style="text-decoration: none !important;" class="fileCat catId_${items?.CategoryID}">
+
+                            files_div+=`
+                              <!--  <form method="get" action="${file_url}">
+   <button type="submit">Download!</button>
+</form> -->
+                            <span onclick="pdf_iframe('${file_url}')" style="text-decoration: none !important;" class="fileCat catId_${items?.CategoryID}"> 
+                             
+
+ <!-- <iframe id="pdfFrame" src="https://docs.google.com/gview?embedded=true&url=https://geotabreports.com/static/reports/driver_pdf/Canada%20Light%20Duty%20book.pdf" style="width:100%; height:100vh;" frameborder="0"></iframe>  -->
+
+
+                                <div 
+                                     style=" display:flex;
+                                            height: 60px;
+                                            width:100% ;
+                                            <!-- background:rgb(255, 255, 255); -->
+                                            <!-- border-radius:10px; -->
+                                            <!-- box-shadow:0px 0px 10px gray; -->
+                                            padding:6px 6px;
+                                            margin-top:5px;
+                                            position: relative;@media (max-width: 480px) { height: auto; width:100vw; }"
+                                            >
+                                
+                                    <div  style="
+                                            width:100%;
+                                            background: #f8f8f8;
+                                            color:#000;
+                                            display: grid;
+                                            font-size: 13px;
+                                            border-radius: 10px;
+                                            border:1px solid #d9d9d9;
+            
+                                            padding: 10px;
+                                            place-items:center;
+
+                                            ">
+                                            
+                                            <b> ${items?.File_name}</b>
+                                            
+                                    </div>
+                                    <div  style="
+                                    display:flex;
+                                    place-items:center;
+                                    text-align:center;
+                                    
+    border: 1px dashed #2d74f7;
+    color:#2d74f7;
+    font-size: 10px;
+    padding: 1px 10px 1px 10px;
+    border-radius: 11px;
+    margin-left:5px;
+" class="copyUrl" onclick="copyToClipboard(event,'${file_url}')">Copy URL
+                                    </div>
+                                </div>
+                        </span>
+                        `;
+                        });
+                        document.getElementById('pdf_container').innerHTML=files_div;
+
+                        let all_catgory=`<label> </label>
+                            <select onchange="getfileByCategory(this.value)" id="allDriverpdfCat" 
+                            style="
+                            padding: 5px;
+                            border-radius: 5px;
+                            margin-left:5px;
+                            width:100%;
+                            "
+                            >
+                                ${all_catgory_option}
+                            </select>`;
+                        document.getElementById('drierPdfCategory').innerHTML=all_catgory;
+                        
+                // window.location.reload();
+                })
+                .catch((err)=>
+                {
+                    document.getElementById('please_wait').style.display='none';
+                    console.log(err.message);
+
+                    //driver Logger API starts
+                    (async()=>{
+                       try{
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`
+
+                        error_url=upload_url
+                        let error_log=`${add_ins_name}|${error_url}|${JSON.stringify(err.message)}` 
+                        console.log('error_log',error_log)
+
+                        await fetch(driver_app_logger_url,{
+                            method:'POST',
+                            headers:{
+                                'Content-Type':'application/json',
+                            },
+                            body:JSON.stringify(error_log)
+                        });
+                    }
+                       catch(logErr){
+                        console.log('LogErr',logErr.message);
+                       } 
+                    })();
+                    //driver Logger API ends
+                }); 
+
+                //document.getElementById('please_wait').style.display='none';
+
+        // end: Fetch files 
+        document.getElementById('tabs_div').style.display='none';
+
+        document.getElementById('notifications').style.display='none';
+
+        document.getElementById('gallery').style.display='none';
+        document.getElementById('open_file').style.display='none';
+        document.getElementById('driver_documents').style.display='none';
+        document.getElementById('pdfs').style.display='block';
+        document.getElementById('back-btn').style.display='block';
+
+        document.getElementById('select_tabs').options[2].selected = true;
+      }
+      
+      
+      
+      async function driver_documents()
+      {
+         if(!username)
+         {
+             document.getElementById('please_wait').style.display='none';
+             alert('No Driver Found');
+              return;
+         }
+
+         document.getElementById('please_wait').style.display='grid';
+         let upload_url=base_url+`scheduler/get-driver-documents?username=${username}`;
+         let CategoryArr=[]
+                await fetch(upload_url, {
+                method: "GET",
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    document.getElementById('please_wait').style.display='none';
+                    let files_data={}
+                    try{
+                        files_data = JSON.parse(data?.files_data);
+                        filesbaseUrl = data?.baseFilePath;
+                      
+                      }catch(err)
+                      {
+                        console.log('driver_documents_error',err.message);
+
+
+            //driver Logger API starts
+                (async()=>{
+
+                    try{                        
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`;                
+                     
+                        error_url=upload_url;
+                        let error_log= `${add_ins_name}| ${error_url} | ${JSON.stringify(err.message)}`;
+                        
+
+                        await fetch(driver_app_logger_url,{
+                            
+                            method:'POST',
+                            headers:{
+                                'Content-Type': 'application/json',
+                            },
+                            body:JSON.stringify(error_log)
+                        });
+                    }
+                    catch(logErr){
+                        console.log('driver app logger error',logErr.message);
+                    }
+                })();
+            //driver Logger API ends
+            }
+
+                    let files_div='';
+                    let all_catgory_option=`<option value="">All Categories</option>`;
+                    
+                    
+
+                    let file_urls='';
+                    let file_icon_url='';
+
+                    let id='';
+                    let file_url_split=[];
+                        files_data.forEach((items,index)=>{
+
+                            file_urls=`${filesbaseUrl}/${items?.File_name}`;
+               
+                            if(file_urls.length>0)
+                            {
+                                console.log(file_urls)
+
+                                let file_url_split=file_urls.split('driver_documents/');
+                                file_url=image_base_url+file_url_split[1];
+                                file_split=file_url.split('.');
+                                file_ext=file_split[file_split.length - 1];
+                                file_icon_url=file_url;
+                                
+                       
+                               if(file_ext.toLowerCase() == 'csv' || file_ext.toLowerCase() == 'xlsx' || file_ext.toLowerCase() == 'xls' || file_ext.toLowerCase() == 'xlx')
+                               {
+                                //excel icon
+                                  file_icon_url= 'https://www.freepnglogos.com/uploads/excel-png-logo/supported-platforms-excel-logo-png-3.png';
+                                }
+                              else{
+
+                                  if(file_ext.toLowerCase() == 'docx' || file_ext.toLowerCase() == 'doc')
+                                   {
+                                    //docs icon
+                                      file_icon_url= 'https://png.pngtree.com/png-vector/20190406/ourmid/pngtree-doc-file-document-icon-png-image_913809.jpg';
+                                   }
+                                   else{
+                                       
+                                       if(file_ext.toLowerCase() == 'pdf')
+                                       {
+                                        //pdf icon
+                                          file_icon_url= 'https://developers.zamzar.com/img/convert/pdf.png';
+                                       }
+                                   }
+                              } 
+                            }
+                            id=items?.id;
+                            if(!CategoryArr.includes(items?.CategoryID))
+                            {
+                                all_catgory_option+=`
+                                                     <option value="${items?.CategoryID}">${items?.file_category}</option>
+                                                    `;
+                                CategoryArr.push(items?.CategoryID);
+                            }
+                           
+                            let redirectFile=`href="${file_url}" `;
+                            
+                            files_div+=`
+ 
+                            <span onclick="pdf_iframe('${file_url}')" style="text-decoration: none !important;" class="fileCat catId_${items?.CategoryID}"> 
+                             
+
+  <!-- <iframe id="pdfFrame" src="${file_url}" style="width:100%; height:100vh;" frameborder="0"></iframe>  -->
+
+
+                                <div 
+                                     style=" display:flex;
+                                            height: 60px;
+                                            width:100% ;
+                                            <!-- background:rgb(255, 255, 255); -->
+                                            <!-- border-radius:10px; -->
+                                            <!-- box-shadow:0px 0px 10px gray; -->
+                                            padding:6px 6px;
+                                            margin-top:5px;
+                                            position: relative;@media (max-width: 480px) { height: auto; width:100vw; }"
+                                            >
+                                
+                                    <div  style="
+                                            width:100%;
+                                            background: #f8f8f8;
+                                            color:#000;
+                                            display: grid;
+                                            font-size: 13px;
+                                            border-radius: 10px;
+                                            border:1px solid #d9d9d9;
+
+                                            padding: 10px;
+                                            place-items:center;
+                                            ">
+                                            
+                                            <b> ${items?.File_name}</b>
+                                            
+                                    </div>
+                                    <div  style="
+                                    display:flex;
+                                    place-items:center;
+                                    text-align:center;
+                                    
+    border: 1px dashed #2d74f7;
+    color:#2d74f7;
+    font-size: 10px;
+    padding: 1px 10px 1px 10px;
+    border-radius: 11px;
+    margin-left:5px;
+" class="copyUrl" onclick="copyToClipboard(event,'${file_url}')">Copy URL
+                                    </div>
+                                </div>
+                        </span>
+                        `;
+                        });
+                        document.getElementById('driver_documents_container').innerHTML=files_div;
+
+                        let all_catgory=`<label> </label>
+                            <select onchange="getfileByCategory(this.value)" id="allDriverpdfCat" 
+                            style="
+                            padding: 5px;
+                            border-radius: 5px;
+                            margin-left:5px;
+                            width:100%;
+                            "
+                            >
+                                ${all_catgory_option}
+                            </select>`;
+                        document.getElementById('driver_documentsCategory').innerHTML=all_catgory;
+                        
+                // window.location.reload();
+                })
+                .catch((err)=>
+                {
+
+                    document.getElementById('please_wait').style.display='none';
+                    console.log('dr_doc_error',err.message);
+
+            //driver Logger API starts
+            (async()=>{
+                
+
+                try{
+                   
+
+            // Driver Logger API - Logging Fetch Errors
+                    const  driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`                
+                    
+                    error_url=upload_url
+                    let error_log=`${add_ins_name}|${error_url}|${JSON.stringify(err.message)}` 
+                    console.log('error_log',error_log)
+
+
+                    await fetch(driver_app_logger_url,{
+                        method:'POST',
+                        headers:{
+                            'Content-Type': 'application/json',
+                        },
+                        body:JSON.stringify(error_log)
+                    });
+                }
+                catch(logErr){
+                    console.log('driver app logger error',logErr.message);
+                }
+            })();
+            //driver Logger API ends
+
+                }); 
+
+                //document.getElementById('please_wait').style.display='none';
+
+        // end: Fetch files 
+        document.getElementById('tabs_div').style.display='none';
+
+        document.getElementById('notifications').style.display='none';
+
+        document.getElementById('gallery').style.display='none';
+        document.getElementById('open_file').style.display='none';
+        document.getElementById('pdfs').style.display='none';
+        document.getElementById('driver_documents').style.display='block';
+        document.getElementById('back-btn').style.display='block';
+        document.getElementById('select_tabs').options[3].selected = true;
+      }
+    
+
+      function getfileByCategory(getValue)
+      {
+       
+        try{
+            const filecat=document.querySelectorAll('.fileCat');
+            
+            if(getValue.trim())
+            {
+                for (let i = 0; i < filecat.length; i++) 
+                {
+                    filecat[i].style.display = "none"; 
+                }
+
+                const activefilecat=document.querySelectorAll(`.catId_${getValue}`);
+                for (let i = 0; i < activefilecat.length; i++) 
+                {
+                    activefilecat[i].style.display = "block"; 
+                }
+
+            }else{
+                for (let i = 0; i < filecat.length; i++) 
+                {
+                    filecat[i].style.display = "block";  
+                }
+            }
+
+        }catch(e)
+        {
+            console.log(e);
+        }
+      }
+
+      function fileChecker(fileUrl)
+      {
+        var res=false;
+        try{
+                                    var xhr = new XMLHttpRequest();
+                                    xhr.open('HEAD', fileUrl, false);
+                                    xhr.send();
+                                    if(xhr.status == "404") 
+                                    {
+                                        console.log("File doesn't exist");
+                                        res=false;
+                                    }else 
+                                    {
+                                        res=true;
+                                    }
+                                }
+                                catch(err)
+                                {
+                                    console.log(err);  
+                                }
+        return res
+      }
+
+    
+
+
+        
+
+
+       
+        
+        
+        
+        function date_formator(date,month,year)
+        {
+             if(date)
+            {
+              if(parseInt(date) < 10)
+               {
+                  date='0'+date;
+               }
+            }
+        
+           if(month)
+           {
+              if(parseInt(month) < 10)
+              {
+                month='0'+month;
+              }
+           }
+        
+        
+          if(year)
+          {
+            if(parseInt(year) < 10)
+            {
+              year='0'+year;
+             }
+           }
+           
+  
+          let final_date=year+'-'+month+'-'+date;
+          return final_date;
+        }
+
+
+        async function upload_doc()
+        {
+            
+            var selected_category=document.getElementById('driver_photos_dpd').value;
+            console.log('selected_category',selected_category)
+            
+            document.getElementById('driver_photos_dpd').value='';            
+            var validExtensions = ["jpg", "png", "JPG", "PNG", "JPEG", "jpeg", "pdf", "PDF", 'docx', 'doc', 'csv', 'xlsx', 'xls', 'xlx'];
+            var fileName ='';
+            var fileNameExt ='';
+            for (let i = 0; i < document.getElementById("image").files.length; i++) 
+            {
+                 //array of valid extensions
+                fileName = document.getElementById("image").files[i].name;
+                fileNameExt = fileName.substr(fileName.lastIndexOf('.') + 1);
+               
+                if (!validExtensions.includes(fileNameExt)) 
+                {
+                    document.getElementById("uloading_info").innerHTML="Only these file types are accepted : "+validExtensions.join(', ')+' and image size must be less than 10MB.';
+                    document.getElementById("uloading_info").style.display='block';
+                    document.getElementById("uloading_info").style.color='red';
+                    return
+                }
+            }
+       
+
+
+
+
+            if(document.getElementById("image").files.length <= 0)
+            {
+                document.getElementById("uloading_info").innerHTML='Choose files.';
+                document.getElementById("uloading_info").style.display='block';
+                document.getElementById("uloading_info").style.color='red';
+                return
+            }
+
+            document.getElementById("uloading_info").innerHTML='uploading...';
+            document.getElementById("uloading_info").style.display='block';
+            document.getElementById("uloading_info").style.color='orange';
+
+
+            document.getElementById("upload_btns").style.display='none';
+       
+
+
+            const formData = new FormData();
+            for (let i = 0; i < document.getElementById("image").files.length; i++) 
+            {
+                formData.append('image',document.getElementById("image").files[i])
+            }
+            //formData.append('image',data);   
+            formData.append('username',username);   
+            formData.append('selected_category',selected_category);   
+
+            let upload_url=base_url+'scheduler/score-doc-uploading/';
+          
+            await fetch(upload_url, {
+                method: "POST",
+                body: formData,
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    //document.getElementById('please_wait').style.display='none';
+                    document.getElementById("uloading_info").innerHTML='uploaded successfully.';
+                    document.getElementById("uloading_info").style.color='green';
+                    document.getElementById("upload_btns").style.display='block';
+
+                    setTimeout(()=>{
+                        document.getElementById("uloading_info").style.display='none';
+                        document.getElementById("reset_frm_btn").click();
+                        document.getElementById("close_frm_btn").click();
+                    },0);
+                    gallery();
+
+                })
+                .catch((err)=>
+                {
+                     document.getElementById("upload_btns").style.display='block';
+
+
+                    document.getElementById("uloading_info").innerHTML='something went wrong...';
+                    document.getElementById("uloading_info").style.color='red';
+                    console.log(err.message);
+                }); 
+
+             
+            }
+
+
+
+
+            //dateDestructuring('2023-07-13 06:21');
+            function dateDestructuring(datetime)
+            {
+            datetime=datetime.toString();
+            let date_finder='';
+            let time_finder='';
+            let datesplit='';
+            let timesplit='';
+            let date_destruct='';
+            let time_destruct='';
+            
+            let destructure_date_obj={
+                year:'',
+                month:'',
+                date:'',
+                hour:'',
+                minute:'',
+            };
+            let datetime_split="";
+            
+            if(datetime.length>0)
+            {
+                if(datetime.includes('T'))
+                {
+                    datetime=datetime.replaceAll('T',' ')
+                }
+              
+                datetime_split=datetime.split(' ');
+                date_finder=datetime_split[0];
+                time_finder=datetime_split[1];
+                
+                datesplit=date_finder.split('-');
+                timesplit=time_finder.split(':');
+                
+                destructure_date_obj.year=datesplit[0];
+                destructure_date_obj.month=parseInt(datesplit[1])-1;
+                destructure_date_obj.date=datesplit[2];
+                
+                destructure_date_obj.hour=timesplit[0];
+                destructure_date_obj.minute=timesplit[1];
+
+            }
+                return destructure_date_obj;
+            }
+
+                        
+            // function tmzone(get_id,datetime,tmz="",dateFormate="")
+            function tmzone(datetime,tmz="",dateFormate="")
+            {
+               
+                if(datetime != '')
+                {
+                    let datetimeObj=dateDestructuring(datetime.toString());
+                    let year=datetimeObj.year;
+                    let month=datetimeObj.month;
+                    let date=datetimeObj.date;
+                    let hour=datetimeObj.hour;
+                    let minute=datetimeObj.minute;
+                    var date_order=parseInt(date)+(parseInt(month)*30)+(parseInt(year)*365);
+                   
+
+                    var dt=new Date(year.toString(),month.toString(),date.toString(),hour.toString(),minute.toString());
+                    var dt2=new Date(dt);
+                    let min_diff=dt.getTimezoneOffset();
+                    if (tmz=='')
+                    {
+                        if(min_diff<0)
+                        {
+                            dt2.setMinutes( dt.getMinutes() + parseInt(Math.abs(min_diff)) );
+                        }
+                        else
+                        {
+                            dt2.setMinutes( dt.getMinutes() - parseInt(Math.abs(min_diff)) );
+                        }
+                    }
+                    var indianTimeZoneVal = dt2.toLocaleString(); 
+                    full_date_us_formate=us_date_time_formate(indianTimeZoneVal);
+                    full_date_us_formate=full_date_us_formate.replace(",", ", ");
+                    return full_date_us_formate
+                    // document.getElementById(get_id).innerHTML(full_date_us_formate);
+                }else
+                {
+                    return datetime
+                    // document.getElementById(get_id).innerHTML('');
+                }
+            }
+
+            function us_date_time_formate(date)
+            {
+                const month = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+                //const month = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+                var date_spl=date.split(',')
+                var date_spl2=date_spl[0].split('/')
+                var date_month=date_spl2[0];
+                var date_date=date_spl2[1];
+                var date_year=date_spl2[2];
+                var final_full_us_formate_date=month[(date_month-1)]+' '+ date_date+','+date_year+' '+date_spl[1];
+                var time_split=date_spl[1].split(' ')
+
+                try{
+                    var aMPm=(time_split[(time_split.length)-1]).trim();
+                    var timearr=time_split[1].split(':')
+                    var timearrHour=timearr[0];
+                    if (parseInt(timearrHour) == 12 && aMPm.toUpperCase() == 'AM')
+                    {
+                        timearr[0]='00'
+                        converted_time=timearr[0]+':'+timearr[1]+':'+timearr[2]+' '+aMPm.toUpperCase();
+                        final_full_us_formate_date=month[(date_month-1)]+' '+ date_date+','+date_year+' '+converted_time;
+                    }
+                }catch(err)
+                {
+                    console.log(err)
+                }
+                return final_full_us_formate_date;
+            }
+
+        
+
+       
+
+        async function  getNotifications(refresh="")
+        {
+            try
+            {
+                let notifications_url = "";
+
+                
+                document.getElementById('please_wait').style.display='grid';
+              
+                Loginusername=username
+
+                
+                const allLocalStorageData = {};                
+                const key = 'geotabDrive_@store_systemHosLogs';
+
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    allLocalStorageData[key] = localStorage.getItem(key);   
+                }
+                
+                
+                console.log('allLocalStorageData:', allLocalStorageData);
+                const storedValue = JSON.parse(localStorage.getItem(key)); // Parse the stored string
+                console.log('storedValue:', storedValue);
+                //alert(JSON.stringify(storedValue, null, 2)); 
+
+                if(storedValue){
+
+                
+                // Array of the first-level object
+                const firstLevel = Object.values(storedValue)[0];
+                console.log('firstLevel:', firstLevel);
+                //alert(JSON.stringify(firstLevel, null, 2));
+
+                // Array of the second-level object
+                const secondLevel = Object.values(firstLevel)[0]; 
+                console.log('secondLevel:', secondLevel);
+                //alert(JSON.stringify(secondLevel, null, 2));
+                // Access the device id
+            
+
+                deviceId = secondLevel?.["device"]?.["id"] || "";
+                
+                
+            }
+
+                if(!deviceId)
+                {
+                    deviceId=CurrentDeviceId
+                   // deviceId='bB5D'
+                }
+                console.log('CurrentDeviceId:', deviceId);
+
+
+                if(!deviceId){
+                    document.getElementById('all_notifications').innerHTML='<span style="color: red; display: block; text-align: center; font-size: 18px;">No Vehicle Found</span>';
+                    
+                    var device_data=
+                    {
+                        "Equipment": "",
+                        "all_alert_descriptions": [
+                            ""
+                        ],
+                        "loginusername": username,
+                        "status":0
+                    }
+                    document.getElementById('please_wait').style.display='none';
+
+                    // setTimeout(()=>{
+                    //     document.getElementById('please_wait').style.display='none';
+                    // },1000)
+                    history_data=device_data
+
+                    //saveDriverHistory(device_data);
+                    //alert('No Vehicle Found');
+                    //return
+
+                }
+
+                //document.getElementById('please_wait').style.display='grid';
+                
+                notifications_url=base_url+`scheduler/get-notifications`;
+                //console.log('notifications_url',notifications_url)
+
+                //notifications_url=base_url+`scheduler/save-localstorage-data/`
+                console.log('du',deviceId,Loginusername);
+
+                const response=await fetch(notifications_url,{method:'POST', headers: {
+                    'Content-Type': 'application/json',
+                },
+                //body: JSON.stringify( allLocalStorageData ), })
+                body: JSON.stringify({ deviceId ,Loginusername,status:1}), })
+
+                if(response){
+                    document.getElementById('please_wait').style.display='none';                    
+                }
+
+                
+                //console.log('response',response)
+                if (!response.ok) {
+                    try{
+                        throw new Error(`Failed to fetch notifications: ${response.statusText}`);
+                        document.getElementById('please_wait').style.display='none';
+                    }
+                    catch(err){
+                        console.log('err',err)
+                        document.getElementById('please_wait').style.display='none';
+
+                        //driver Logger API starts
+                        (async()=>{
+                            try{
+                                
+                                
+                                const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`
+                                error_url='scheduler/get-notifications'
+                                let error_log= `${add_ins_name}| ${error_url} | ${JSON.stringify(err.message)}`
+                                console.log('error_log',error_log)
+
+                                await fetch(driver_app_logger_url,{
+                                    method:'POST',
+                                    headers:{
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body:JSON.stringify(error_log)                                    
+                                });
+                            }
+                            catch(logErr){
+                                console.log('not__',logErr.message);
+                            }
+                        })();
+                        // driver Logger API ends
+
+
+                    }
+                    //document.getElementById('all_notifications').style.display='block';
+                }
+
+                const data=await response.json()
+                console.log('data',data)
+                document.getElementById('please_wait').style.display='none';
+                
+                let totalNotifications = 0;
+                let allNotificationsHTML = '';
+
+                data.all_alert_descriptions.forEach((group)=>{
+                    console.log('group',group)
+                    if(Array.isArray(group))
+                    {
+                        group.forEach((notifications)=>{
+
+                            const keys=Object.keys(notifications)
+                            
+                            keys.forEach((key)=>{
+                                totalNotifications++;
+                                
+                                allNotificationsHTML += `
+                                <tr style="border-bottom: 2px solid #ffffff; padding: 10px;">
+                                    <td class="text-left" style="padding:10px; text-align:left;">
+                                        <div style="display: flex; align-items: flex-start;">
+                                        <span style="margin-right: 8px; padding-top: 4px;">🔔</span>
+                                            <div>
+                                                <div style="font-weight: bold;">${key}</div>
+                                                <div style="font-size: 0.9em; color: #666;">${notifications[key]}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                `;
+                                ;
+                            })
+                        })
+                    }
+                })           
+
+                history_data=data
+                console.log('history_data_getNot',history_data)
+
+                document.getElementById('all_notifications').innerHTML=allNotificationsHTML;
+                document.getElementById('notifications_tab_count').textContent=totalNotifications;
+
+                //saveDriverHistory(data)
+
+//                document.getElementById('notifications').style.display='block';
+                //document.getElementById('notifications').style.display='none';
+            }
+            catch(err)
+            {
+                
+                document.getElementById('please_wait').style.display='none';
+
+                
+                //driver API starts
+                (async()=>{
+                    //alert('getNotifications')
+                    try{
+                        
+                        const driver_app_logger_url=base_url+`scheduler/driver-app-logger-api`
+                        error_url='scheduler/get-notifications'
+                        let error_log= `${add_ins_name}| ${error_url} | ${JSON.stringify(err.message)}`
+                        console.log('error_log',error_log)
+
+
+                        await fetch(driver_app_logger_url,{
+                            method:'POST',
+                            headers:{
+                                'Content-Type': 'application/json',
+                            },
+                            body:JSON.stringify(error_log)  
+                        })
+                    }
+                    catch(logErr){
+                        console.log('driver app logger error',logErr.message);
+                    }
+                })();
+                //driver API ends
+
+            }
+   
+            
+            if(refresh){
+         
+
+            document.getElementById('back-btn').style.display='block';
+            document.getElementById('tabs_div').style.display='none';
+            document.getElementById('gallery').style.display='none';
+            document.getElementById('open_file').style.display='none';
+            document.getElementById('pdfs').style.display='none';
+            document.getElementById('driver_documents').style.display='none';
+            document.getElementById('notifications').style.display='block';
+            document.getElementById('select_tabs').options[0].selected = true;
+            saveDriverHistory(history_data);
+            return
+            }
+
+
+            document.getElementById('back-btn').style.display='none';
+            document.getElementById('tabs_div').style.display='block';
+            document.getElementById('gallery').style.display='none';
+            document.getElementById('open_file').style.display='none';
+            document.getElementById('pdfs').style.display='none';
+            document.getElementById('driver_documents').style.display='none';
+
+            document.getElementById('notifications').style.display='none';
+//            document.getElementById('notifications').style.display='block';
+            document.getElementById('select_tabs').options[0].selected = true;
+        }
+
+
+        async function  saveDriverHistory(history_data){
+        //history api starts
+        
+        try
+        {
+        
+        console.log('saveDriverHistory_data',history_data)
+
+        history_url=base_url+`scheduler/save-driver-history`
+
+        const history_response = await fetch(history_url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(history_data), 
+        });
+
+
+        if (!history_response.ok) {
+            console.log('history_response',history_response)
+            throw new Error(`Failed to save driver history: ${history_response.statusText}`);
+            document.getElementById('please_wait').style.display='none';
+        }
+
+            //if history response is ok
+                if (history_response.ok) {
+                    console.log('history_response_successfull',history_response)
+                    document.getElementById('please_wait').style.display='none';
+                }        
+
+            
+        }
+        catch(error)
+        {
+            console.log(error)
+            document.getElementById('please_wait').style.display='none';
+        }
+        //history api ends
+        }
+
+
+
+        function getUrl(get_url){   
+        const url_obj={"localStorage_url":base_url+`scheduler/save-localstorage-data/`,}
+        return url_obj[get_url]
+
+        }
+
+        
+
+        //Action Required Ends
+
+        function notifications(){
+            
+        try
+        {
+            console.log('notification tab called')
+            console.log('CurrentDeviceId_deviceId',CurrentDeviceId,deviceId)
+
+            if(!CurrentDeviceId && !deviceId){
+                
+                var device_data=
+                {
+                    "Equipment": "",
+                    "all_alert_descriptions": [
+                        ""
+                    ],
+                    "loginusername": username,
+                    "status":0
+                }
+                history_data=device_data
+                console.log('history_data',history_data)
+                saveDriverHistory(device_data);
+                alert('No Vehicle Found');
+                return
+
+            }
+
+            
+
+            console.log('history_data',history_data)
+            saveDriverHistory(history_data)
+
+
+            document.getElementById('back-btn').style.display='block';
+            //document.getElementById('all_notifications').style.display='block';
+            document.getElementById('notifications').style.display='block';
+            document.getElementById('tabs_div').style.display='none';
+            document.getElementById('scorecard_attachments_tab').style.display='none';
+            document.getElementById('pdfs').style.display='none';
+            document.getElementById('driver_documents').style.display='none';
+            document.getElementById('gallery').style.display='none';
+            document.getElementById('open_file').style.display='none';
+            document.getElementById('select_tabs').options[1].selected = true;
+        }
+        catch(err){
+            console.log('err',err)
+
+        }
+    }
+   
+   
+        
+
+        function downloadPDF(file_url) {
+            window.open(`${base_url}/static/reports/driver_pdf/Canada Light Duty book.pdf`, '_system');
+        }
+
+
+
+
+
+
+
+
+        setTimeout(() => {
+                // Begin : Fetching Current Device Id -------------------------------------------->
+                try{
+                let getCurrentDevice = JSON.parse(localStorage.getItem("geotabDrive_@store_vehicleHistory"));
+                CurrentDeviceId= getCurrentDevice.currentVehicle.id;
+                CurrentDeviceId= CurrentDeviceId.replaceAll('"','');
+                //alert(CurrentDeviceId);
+                if(CurrentDeviceId.toLocaleLowerCase()=='nodeviceid')
+                {
+                    CurrentDeviceId='';
+                }
+                }
+                catch(err)
+                {
+                document.getElementById('please_wait').style.display='none';
+                console.log(err);
+                }
+
+                //CurrentDeviceId='bB5D'
+                //CurrentDeviceId='bEF2'
+                //CurrentDeviceId='b1534' //prod
+                //alert(CurrentDeviceId);
+                // End :  Fetching Current Device Id -------------------------------------------->
+
+
+
+                //var currentUser = localStorage.getItem("geotabDrive_@store_users");
+                var Loginusername = localStorage.getItem("geotabDrive_@store_users");
+                // var Loginusername = localStorage.getItem("geotabDrive_@store_users");
+                // var Loginusername = localStorage.getItem("geotabDrive_@driver");
+                if(!Loginusername)
+                {
+                
+                LoginusernameArrSting = localStorage.getItem("geotabDrive_@store_activeUsers");
+                try{
+                    Loginusername=LoginusernameArrSting.replace('["','')
+                    Loginusername=Loginusername.replace('"]','')
+                }catch(err)
+                {
+                    console.log(err);
+                }
+
+                if(!Loginusername)
+                {
+                    LoginusernameArrSting = localStorage.getItem("geotabDrive_@active");
+                    try{
+                        Loginusername=LoginusernameArrSting.replace('["','')
+                        Loginusername=Loginusername.replace('"]','')
+                    }catch(err)
+                    {
+                    console.log(err);
+                    }
+                }
+                }else{
+                try{
+                    LoginusernameParsed=JSON.parse(Loginusername);
+                    Loginusername=Object.keys(LoginusernameParsed)[0];
+                }catch(err)
+                {
+                    console.log(err);
+                }
+                
+                }
+                // Loginusername = 'jbrown@railworks.com'
+                //  Loginusername = 'tcowan@railworks.com'
+                //  Loginusername = 'cpereira@pnrrailworks.com'
+                Loginusername = 'sqldriver'
+                //Loginusername ='jgarza'
+
+
+                //Loginusername = 'jcorona'
+
+                // if(!Loginusername)
+                // {
+                //     Loginusername=(Loginusername)?Loginusername:'jcorona';  
+                // }
+
+                username=Loginusername;
+
+                if(!username)
+                {
+                alert('User/Driver not found. Please try again later.');
+                document.getElementById('please_wait').style.display='none';
+                return;
+                }
+
+                function getapi(){ 
+                    getNotifications();
+                }
+                document.getElementById('username').innerHTML=Loginusername;
+                document.getElementById('please_wait').style.display='none';
+                getapi();
+
+},3000);
+
+
+// function waitForReadyAndRun(callback, retries = 30, interval = 200) {
+//     const timer = setInterval(() => {
+//         if (document.readyState === 'complete' && typeof Office !== 'undefined') {
+//             clearInterval(timer);
+//             callback();
+//         } else if (--retries <= 0) {
+//             clearInterval(timer);
+//             console.warn("Initialization timed out.");
+//         }
+//     }, interval);
+// }
+
+// waitForReadyAndRun(() => {
+//     alert('hi');
+//    // home_page();
+// });
+
+
+// (function waitUntilReady(retries = 30) {
+//     if (document.readyState !== 'complete') {
+//         return setTimeout(() => waitUntilReady(retries - 1), 200);
+//     }
+
+//     // Check for Geotab Drive API (if needed)
+//     if (typeof api === 'undefined' && typeof geotab === 'undefined') {
+//         if (retries <= 0) {
+//             console.warn("Geotab API not found.");
+//             return;
+//         }
+//         return setTimeout(() => waitUntilReady(retries - 1), 200);
+//     }
+
+//     // ✅ Now safe to run your code
+//     console.log("Ready on all platforms");
+//     //alert('hi');
+
+//        // Begin : Fetching Current Device Id -------------------------------------------->
+//        try{
+//                 let getCurrentDevice = JSON.parse(localStorage.getItem("geotabDrive_@store_vehicleHistory"));
+//                 CurrentDeviceId= getCurrentDevice.currentVehicle.id;
+//                 CurrentDeviceId= CurrentDeviceId.replaceAll('"','');
+//                 //alert(CurrentDeviceId);
+//                 if(CurrentDeviceId.toLocaleLowerCase()=='nodeviceid')
+//                 {
+//                     CurrentDeviceId='';
+//                 }
+//                 }
+//                 catch(err)
+//                 {
+//                 document.getElementById('please_wait').style.display='none';
+//                 console.log(err);
+//                 }
+
+//                 //CurrentDeviceId='bB5D'
+//                 //CurrentDeviceId='bEF2'
+//                 //CurrentDeviceId='b1534' //prod
+//                 //alert(CurrentDeviceId);
+//                 // End :  Fetching Current Device Id -------------------------------------------->
+
+
+
+//                 //var currentUser = localStorage.getItem("geotabDrive_@store_users");
+//                 var Loginusername = localStorage.getItem("geotabDrive_@store_users");
+//                 // var Loginusername = localStorage.getItem("geotabDrive_@store_users");
+//                 // var Loginusername = localStorage.getItem("geotabDrive_@driver");
+//                 if(!Loginusername)
+//                 {
+                
+//                 LoginusernameArrSting = localStorage.getItem("geotabDrive_@store_activeUsers");
+//                 try{
+//                     Loginusername=LoginusernameArrSting.replace('["','')
+//                     Loginusername=Loginusername.replace('"]','')
+//                 }catch(err)
+//                 {
+//                     console.log(err);
+//                 }
+
+//                 if(!Loginusername)
+//                 {
+//                     LoginusernameArrSting = localStorage.getItem("geotabDrive_@active");
+//                     try{
+//                         Loginusername=LoginusernameArrSting.replace('["','')
+//                         Loginusername=Loginusername.replace('"]','')
+//                     }catch(err)
+//                     {
+//                     console.log(err);
+//                     }
+//                 }
+//                 }else{
+//                 try{
+//                     LoginusernameParsed=JSON.parse(Loginusername);
+//                     Loginusername=Object.keys(LoginusernameParsed)[0];
+//                 }catch(err)
+//                 {
+//                     console.log(err);
+//                 }
+                
+//                 }
+//                 // Loginusername = 'jbrown@railworks.com'
+//                 //  Loginusername = 'tcowan@railworks.com'
+//                 //  Loginusername = 'cpereira@pnrrailworks.com'
+//                 //Loginusername = 'sqldriver'
+//                 //Loginusername ='jgarza'
+
+
+//                 //Loginusername = 'jcorona'
+
+//                 // if(!Loginusername)
+//                 // {
+//                 //     Loginusername=(Loginusername)?Loginusername:'jcorona';  
+//                 // }
+
+//                 username=Loginusername;
+
+//                 if(!username)
+//                 {
+//                 alert('User/Driver not found. Please try again later.');
+//                 document.getElementById('please_wait').style.display='none';
+//                 return;
+//                 }
+
+//                 function getapi(){ 
+//                     getNotifications();
+//                 }
+//                 document.getElementById('username').innerHTML=Loginusername;
+//                 document.getElementById('please_wait').style.display='none';
+//                 getapi();
+  
+
+// })();
+
+
+
+        
+
+        </script>
+
+</div>
+</body>
+
+
+</html>

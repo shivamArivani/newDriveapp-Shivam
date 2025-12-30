@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script> 
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <script>
+
+        var username='';
+        //var base_url='http://localhost:8000/';
+        var base_url='https://geotabreports.com/';
+        // var base_url='https://ui.geotabreports.com/';
+        //var base_url='https://stagingui.geotabreports.com/';
+        //alert(base_url);
+
+        setTimeout(() => {
+            // var currentUser = localStorage.getItem("geotabDrive_@store_users");
+
+            var Loginusername = localStorage.getItem("geotabDrive_@driver");
+            
+            //var Loginusername = 'jcorona'
+            //if(!Loginusername)
+            //{
+            //    Loginusername=(Loginusername)?Loginusername:'jcorona';  
+            //}
+            
+            username=Loginusername;
+            //username=(Loginusername)?Loginusername:'jcorona';
+            //alert(username);
+            // console.log("currentUser", currentUser);
+              
+            var bodydata = {
+               username: Loginusername,
+               //username: "jcorona",
+              //username: "sqldriver",
+            };
+
+            
+            //alert(bodydata.username);
+
+            document.getElementById('username').innerHTML=bodydata.username;
+            async function getapi() {
+
+              await fetch(base_url+"scheduler/total-score/", {
+                method: "POST",
+                body: JSON.stringify(bodydata),
+                headers: {
+                  "Content-type": "application/json; charset=UTF-8",
+                },
+              })
+
+                .then((response) => response.json())
+                .then((data) => {
+                    //alert()
+                    getNotifications();  
+                    //localStorage_data();
+
+                    document.getElementById('notifications').style.display='block';
+                  //console.log("========== last_three_month_data ==========");
+                })
+                .catch((err)=>
+                {
+                    document.getElementById('please_wait').style.display='none';
+                    console.log(err.message);
+                }); 
+            }
+            //localStorage_data();
+            getapi();
+          }, 1000);
+
+        
+        async function  getNotifications()
+        {
+            try
+            {
+                Loginusername = localStorage.getItem("geotabDrive_@driver");
+                //Loginusername ='jgarza'
+                //Loginusername ='SQLDriver'
+                
+                //console.log('Loginusername:', Loginusername);
+                const allLocalStorageData = {};                
+                const key = 'geotabDrive_@store_systemHosLogs';
+
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    allLocalStorageData[key] = localStorage.getItem(key);   
+                }
+                //alert(JSON.stringify(allLocalStorageData, null, 2));
+                
+                console.log('allLocalStorageData:', allLocalStorageData);
+                const storedValue = JSON.parse(localStorage.getItem(key)); // Parse the stored string
+                console.log('storedValue:', storedValue);
+                //alert(JSON.stringify(storedValue, null, 2)); 
+                
+                // Array of the first-level object
+                const firstLevel = Object.values(storedValue)[0];
+                console.log('firstLevel:', firstLevel);
+                //alert(JSON.stringify(firstLevel, null, 2));
+
+                // Array of the second-level object
+                const secondLevel = Object.values(firstLevel)[0]; 
+                console.log('secondLevel:', secondLevel);
+                //alert(JSON.stringify(secondLevel, null, 2));
+                // Access the device id
+                
+                let deviceId=''
+                deviceId = secondLevel?.["device"]?.["id"] || "";
+
+                //alert(deviceId)
+                console.log('Device ID:', deviceId);
+
+                //alert(deviceId)
+                
+                if(!deviceId){
+                    document.getElementById('all_notifications').innerHTML='<span style="color: red; display: block; text-align: center; font-size: 18px;">No device Found</span>';
+                    document.getElementById('please_wait').style.display='none';
+                    
+                    var device_data=
+                    {
+                        "Equipment": "",
+                        "all_alert_descriptions": [
+                            ""
+                        ],
+                        "loginusername": Loginusername,
+                        "status":0
+                    }
+
+                    saveDriverHistory(device_data)
+                }
+
+                //document.getElementById('please_wait').style.display='grid';
+                
+                notifications_url=base_url+`scheduler/get-notifications`
+                //console.log('notifications_url',notifications_url)
+
+                //notifications_url=base_url+`scheduler/save-localstorage-data/`
+
+                const response=await fetch(notifications_url,{method:'POST', headers: {
+                    'Content-Type': 'application/json',
+                },
+                //body: JSON.stringify( allLocalStorageData ), })
+                body: JSON.stringify({ deviceId ,Loginusername,status:1}), })
+
+                if(response){
+                    document.getElementById('please_wait').style.display='none';
+                    
+                }
+
+                
+                //console.log('response',response)
+                if (!response.ok) {
+                    try{
+                        throw new Error(`Failed to fetch notifications: ${response.statusText}`);
+                        document.getElementById('please_wait').style.display='none';
+                    }
+                    catch(err){
+                        console.log('err',err)
+                    }
+                    //document.getElementById('all_notifications').style.display='block';
+                }
+
+                const data=await response.json()
+                console.log('data',data)
+                document.getElementById('please_wait').style.display='none';
+                
+                let totalNotifications = 0;
+                let allNotificationsHTML = '';
+
+                data.all_alert_descriptions.forEach((group)=>{
+                    console.log('group',group)
+                    if(Array.isArray(group))
+                    {
+                        group.forEach((notifications)=>{
+
+                            const keys=Object.keys(notifications)
+                            
+                            keys.forEach((key)=>{
+                                totalNotifications++;
+                                
+                                allNotificationsHTML += `
+                                
+                                <tr style="border-bottom: 2px solid #ffffff; padding: 10px;">
+                                    <td class="text-left" style="padding:10px; text-align:left;">
+                                        <div style="display: flex; align-items: flex-start;">
+                                        <span style="margin-right: 8px; padding-top: 4px;">🔔</span>
+                                            <div>
+                                                <div style="font-weight: bold;">${key}</div>
+                                                <div style="font-size: 0.9em; color: #666;">${notifications[key]}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                `;
+                                ;
+                            })
+                        })
+                    }
+                })                   
+                document.getElementById('all_notifications').innerHTML=allNotificationsHTML;
+            
+            
+                
+                saveDriverHistory(data)
+
+            }
+            
+
+
+            catch(err)
+            {
+                console.log(err)
+                //alert(err)
+                document.getElementById('please_wait').style.display='none';
+            }
+        }
+
+
+
+        async function  saveDriverHistory(data){
+        //history api starts
+        try
+        {
+        
+        console.log('saveDriverHistory_data',data)
+
+        history_url=base_url+`scheduler/save-driver-history`
+
+        const history_response = await fetch(history_url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data), 
+        });
+
+
+        if (!history_response.ok) {
+            console.log('history_response',history_response)
+            throw new Error(`Failed to save driver history: ${history_response.statusText}`);
+            document.getElementById('please_wait').style.display='none';
+        }
+
+            //if history response is ok
+                if (history_response.ok) {
+                    console.log('history_response_successfull',history_response)
+                    document.getElementById('please_wait').style.display='none';
+                }        
+
+            
+        }
+
+
+        catch(error)
+        {
+            console.log(error)
+            document.getElementById('please_wait').style.display='none';
+
+        }
+        //history api ends
+        }
+
+
+
+        function getUrl(get_url){   
+        const url_obj={"localStorage_url":base_url+`scheduler/save-localstorage-data/`,}
+        return url_obj[get_url]
+
+        }
+
+        async function localStorage_data(){
+            localStorage_url=getUrl('localStorage_url');
+            alert(localStorage_url)            
+            var Loginusername = localStorage.getItem("geotabDrive_@driver");
+            //alert(Loginusername)
+
+            try {
+
+                const allLocalStorageData = {};                
+                
+                
+                //const key = 'geotabDrive_@store_systemHosLogs';
+                
+                
+                const key = 'geotabDrive_@store_systemHosLogs';
+                
+                /*const value = {
+                    "bE42": {
+                        "aVmBCT25atkKxEbE4makIpA": {
+                            "id": "aVmBCT25atkKxEbE4makIpA",
+                            "dateTime": "2023-02-04T23:37:51.063Z",
+                            "driver": {
+                                "id": "bE42"
+                            },
+                            "device": {
+                                "id": "bEF2"
+                            },
+                            "status": "EngineShutdown",
+                            "origin": "Automatic"
+                        }
+                    }
+                };*/
+                
+
+                //console.log('allLocalStorageData__:', localStorage);
+
+                //localStorage.setItem(key, JSON.stringify(value));
+                //localStorage.setItem(key, value);
+
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    allLocalStorageData[key] = localStorage.getItem(key);   
+                }
+
+                console.log('allLocalStorageData:', allLocalStorageData);
+                const storedValue = JSON.parse(localStorage.getItem(key)); 
+                console.log('storedValue:', storedValue);
+                
+                // Array of the first-level object
+                const firstLevel = Object.values(storedValue)[0];
+                console.log('firstLevel:', firstLevel);
+
+                // Array of the second-level object
+                const secondLevel = Object.values(firstLevel)[0]; 
+                console.log('secondLevel:', secondLevel);
+                
+                // Access the device id
+                const deviceId = secondLevel["device"]["id"]; 
+                console.log('Device ID:', deviceId);
+                alert(deviceId)
+            
+                
+                localStorage_url=base_url+`scheduler/save-localstorage-data/`
+
+                const response=await fetch(localStorage_url,{method:'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },                
+                //body:JSON.stringify(allLocalStorageData)
+                body: JSON.stringify({ deviceId }), 
+            })
+                
+                if (!response.ok) {
+                    throw new Error(`Network response was not ok: ${response.statusText}`);
+                }
+
+                const data=await response.json()
+                console.log('server Response:', data);
+            } catch (err) {
+                alert(err)
+
+            }                
+        }
+
+
+        
+
+    function notifications(){
+
+    document.getElementById('notifications').style.display='block';
+    document.getElementById('tabs_div').style.display='none';
+    document.getElementById('scorecard_description').style.display='none';
+    document.getElementById('last_month').style.display='none';
+    document.getElementById('current_month').style.display='none';
+    document.getElementById('last_three_month').style.display='none';
+    document.getElementById('current_month_tab').style.display='none';
+    document.getElementById('last_three_month_tab').style.display='none';
+    document.getElementById('last_month_tab').style.display='none';
+    document.getElementById('scorecard_description_tab').style.display='none';
+    document.getElementById('scorecard_attachments_tab').style.display='none';
+    document.getElementById('pdfs').style.display='none';
+    document.getElementById('gallery').style.display='none';
+    document.getElementById('open_file').style.display='none';
+    document.getElementById('select_tabs').options[7].selected = true;
+}
+
+        
+    </script>
+
+
+</head>
+<body>
+<!-- =============== / Spinner For data proccessing ===========================-->
+    <div style="
+    position:fixed;
+    top:0px;
+    background:rgb(60, 60, 60,.7);
+    height:100vh;
+    width:100vw;
+    padding:0px;
+    margin:0px;
+    z-index:9999999;
+    opecity:0.5;
+    display:grid;
+    place-items:center;
+    " 
+    id="please_wait" >
+   
+    <div class="spinner-border text-info " role="status" id="loader2" style="font-size: 30px;height:100px;width:100px;">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+   
+    </div>
+<!-- =============== / Spinner For data proccessing ===========================-->
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="row  pb-1" style="position:sticky;top:0;z-index:9999 !important;background-color:#ffffff">
+        <div class="col-md-12" style="padding: 5px;text-align:center;width:100%;background-color:#0e0d0d;color:#ffffff;">
+            <span 
+                class="p-2" 
+                id="username" 
+                style="width: 100%;font-size:18px;font-weight:bold;text-align:center;color:#ffffff !important;">
+            </span>
+        </div>
+        <div class="col-md-12">
+            <h2 class="pt-2 float-start" 
+            style="font-size:25px;font-weight:bold;text-align:center;width:100%;">Notifications</h2>
+            <div class="dropdown" style="padding:6px 0px;
+            display: flex;
+            width:100%;
+            align-items: center;">
+            
+        </div>
+           
+        </div>
+        <!-- <div id="click_a_link">Click a link for more information.</div> -->
+    </div>
+
+    <!-- Page Header End -->
+
+
+    <!-- ALL Tab -->
+    <div class="row mt-2">
+        <div class="tabs_div"
+             id="tabs_div" 
+             >
+        
+
+
+    <!--Notifications Tab -->
+    <!-- <div class="notifications" 
+        id="notifications_tab" 
+        onclick="notifications()" 
+        style="height:150px;
+        width:100%;
+        background-color: #8000ff;
+                border-radius: 10px;
+                display: flex;
+                margin-bottom: 15px;">
+        <div
+            class="tab" 
+            style="width:64%;
+                height:100%;
+                display: grid;
+                justify-content: flex-start;
+                align-items: center;
+                color: white;
+                padding-left: 15px;
+                font-weight:bold;font-size:17px;">
+                Notifications
+        </div>
+
+
+        <div class="circle_div" 
+             style="height: 100%;
+                    width: 36%;
+                    display: grid;
+                    place-items: center;"
+                >
+            <div 
+                class="circle" 
+                id="notifications_tab_count" 
+                style=" height: 80px;
+                width: 80px;
+                border-radius: 50%;
+                background-color: #5702ac;
+                display: grid;
+                place-items: center;
+                font-weight: bold;
+                font-size: 20px;
+                font-family: Arial, Helvetica, sans-serif;
+                color:#e6e3e3;">
+                    NA
+            </div>
+        </div>
+    </div> -->
+  <!--Notifications  End -->
+      
+
+
+        </div>       
+    </div>
+    <!-- ALL Tab End -->
+
+
+
+
+
+   
+
+
+
+    <!-- notifications -->
+    <div id="notifications" style=" padding: 10px;
+    cursor: pointer;display:none;" >
+        <!-- <h3 id="decription" style=" margin-top: 1px;margin-bottom: 10px;font-size:20px;font-weight:bold;">Notifications</h3> -->
+        <h3 id="decription" style=" margin-top: 1px;margin-bottom: 10px;font-size:20px;font-weight:bold;"></h3>
+        
+        
+        
+        <table class="table" style=" width:100%;
+            border-radius: 10px;
+               border-collapse: collapse;
+            background: #e6e3e3;
+            color: #000000;
+            margin-top: 15px;
+            margin-bottom: 15px;font-size:16px;">
+                <tbody id="all_notifications">
+                </tbody>
+            </table>
+        
+    </div>
+    <!-- notifications -->
+
+
+      
+</div>
+<!-- Container fluid end -->
+</body>
+
+
+</html>

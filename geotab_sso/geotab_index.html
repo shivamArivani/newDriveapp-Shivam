@@ -1,0 +1,353 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xtract iframe Test</title>
+</head>
+<body style='height:100%;background:red;padding:0px;'>
+    
+            <iframe src='http://localhost:8000/'  title='xtract iframe test' style="height:100vh;width:100%;padding: 0;"></iframe>
+</body>
+</html>
+ -->
+
+
+
+
+
+<html>
+<head>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script> 
+
+</head>
+<script>
+
+ /*
+  function getJSessionId(){
+    var jsId = document.cookie.match(/__WMML_SESSION_ID__=[^;]+/);
+    if(jsId != null) {
+        if (jsId instanceof Array)
+            jsId = jsId[0].substring(11);
+        else
+            jsId = jsId.substring(11);
+    }
+    alert(jsId);
+    return jsId;
+}
+
+getJSessionId();
+*/
+
+      var geotab_reports_url="https://geotabreports.com/";
+     //var geotab_reports_url="https://ui.geotabreports.com/";
+    // var geotab_reports_url="http://stagingui.geotabreports.com/";
+  
+    //var geotab_reports_url="http://localhost:8000/";
+    
+     var email='';
+     //email='incharlottenow@gmail.coms';
+
+    setTimeout(() => {
+        //loader_hide();
+        document.getElementById('geotab_reports_login_iframe').setAttribute('src',geotab_reports_url);
+
+        // var currentUser = localStorage.getItem("geotabDrive_@store_users");
+        var geotab_Loginusername = '';
+        email=geotab_Loginusername;
+        try{
+          geotab_Loginusername = JSON.parse(localStorage.getItem("sTokens_railworkscorp")).userName;
+          email=geotab_Loginusername;
+        }catch(err)
+        {
+          console.log(err);
+        }
+        //var  driver_Loginusername = localStorage.getItem("geotabDrive_@driver");
+        
+        sso_auth_set_token();
+
+        
+      }, 700);
+
+      //logged_logoutId
+      try{
+
+        document.getElementById('logged_logoutId').addEventListener('click',sso_auth_token_expire);
+      }catch(err)
+      {
+        console.log(err);
+      }
+      //document.getElementById('logged_logoutId').addEventListener('click',sso_auth_token_expire);
+      
+      function logout()
+      {
+       // window.open('https://ui.geotabreports.com/logout','blank');
+        sso_auth_token_expire();
+      }
+
+
+
+
+
+      
+        
+// SSO ------------------------------------------------------------------->
+
+function show_login_button()
+{
+//   document.getElementById('login_button').style.display="block";
+//   document.getElementById('login_wait_button').style.display="none";
+  return
+}
+
+function show_login_wait_button()
+{
+  //document.getElementById('login_button').style.display="none";
+  //document.getElementById('login_wait_button').style.display="block";
+  return
+}
+
+function sso_status_msg(msg)
+{
+    //alert(msg);
+//   document.getElementById('sso_err').innerHTML=msg;
+//   document.getElementsByClassName("alert")[0].innerHTML=msg;
+//   document.getElementById('alert').innerHTML=msg;
+
+     try{
+         document.getElementsByClassName("alert")[0].innerHTML=msg;
+        // alert(document.getElementsById("save_btn").innerHTML)
+        }catch(err)
+        {
+          console.log(err);
+        }
+}
+
+
+// Creating Auth Token ----------------------------------------------->
+function randomString(length, chars) 
+{
+  var result = '';
+  for (var i = length; i > 0; --i) result += chars[Math.floor(Math.random() * chars.length)];
+  return result;
+}
+//END: Creating Auth Token ----------------------------------------------->
+
+
+var token=randomString(32, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ');
+
+
+//  SSO SETTING AUTH ------------------------------------------->
+   // sso_auth_set_token();
+    function sso_auth_set_token()
+    {
+      //alert('call')
+      //alert(email)
+      
+      //show_login_wait_button();
+     // alert(geotab_reports_url);
+      $.ajax({
+        url:geotab_reports_url+'sso_auth_set/',
+        type:'POST',
+        data:{'username':email,'auth_token':token},
+        success:function(result)
+            {
+            //alert(result);
+
+            if(parseInt(result) && parseInt(result)==1)
+            {
+                // SSO AUTH CHECK------------->
+                  setTimeout(()=>{
+                                    sso_auth_check(token);
+                                  },10)
+                // SSO AUTH CHECK------------->
+            }
+            else{
+              sso_status_msg('Geotab sso login failed!');
+             // sso_status_msg('something went wrong...!');
+              show_login_button();
+              loader_hide();
+            }
+
+
+
+           
+            },
+        error:function(err)
+            {
+            console.log('err');
+            show_login_button();
+            sso_status_msg('Geotab sso login failed!');
+            loader_hide();
+            //sso_status_msg('something went wrong...!');
+            }
+        });
+    }
+  // SSO SETTING AUTH  ------------------------------------------->
+
+
+  // SSO AUTH CHECKING ------------------------------------------->
+  function sso_auth_check()
+  {
+    $.ajax({
+      url:geotab_reports_url+'sso_auth_check/',
+      type:'POST',
+      data:{'username':email,'auth_token':token},
+      success:function(result)
+          {
+           //alert('login result');
+           //alert(result);
+           if(parseInt(result) && parseInt(result)==1)
+           {
+                  // EXPIREING TOKEN------------------------------------------->
+                  setTimeout(()=>{
+                                  sso_auth_redirect(token);
+                                    //sso_auth_token_expire()
+                                  },0)
+                  // END :  EXPIREING TOKEN------------------------------------------->
+           }
+           else
+           {
+            show_login_button();
+            sso_status_msg('Geotab sso login failed!');
+            loader_hide();
+           }
+                       
+     
+          },
+      error:function(err)
+          {
+            //alert('login result');
+            //alert('err');
+            console.log('err');
+            show_login_button();
+            sso_status_msg('Geotab sso login failed!');
+            loader_hide();
+            //sso_status_msg('something went wrong...!');
+          }
+      });
+  }
+  // SSO AUTH CHECKING ------------------------------------------->
+  
+  
+
+  
+  
+  
+  // SSO AUTH REDIRECT ------------------------------------------->
+  function sso_auth_redirect(token)
+  {
+    //window.open(geotab_reports_url+'sso_auth_redirect?username='+email+'&auth_token='+token, 'blank');
+    var login_url=geotab_reports_url+'sso_auth_redirect?username='+email+'&auth_token='+token;
+    //alert(login_url);
+    document.getElementById('geotab_reports_login_iframe').setAttribute('src',login_url);
+    loader_hide();
+    //show_login_button();
+
+    /*$.ajax({
+      url:'http://localhost:8000/sso_auth_redirect/',
+      type:'GET',
+      data:{'username':email,'auth_token':token},
+      success:function(result)
+          {
+          alert('TOKEN AUTH result');
+          alert(result);
+                      //window.location.reload();
+                      window.location.href='http://localhost:8000/sso_auth_redirect';
+          },
+      error:function(err)
+          {
+            alert('TOKEN AUTH result');
+            alert('err');
+          }
+      });
+      */
+  }
+// END: SSO AUTH REDIRECT ------------------------------------------->
+  
+  
+  
+
+  // SSO EXPIREING TOKEN------------------------------------------->
+  function sso_auth_token_expire()
+  {
+    $.ajax({
+      url:geotab_reports_url+'sso_auth_expire/',
+      type:'POST',
+      data:{'username':email},
+      success:function(result)
+          {
+          //alert('TOKEN EXPIREING result');
+          //alert(result);
+          console.log('TOKEN EXPIREING result: '+result);
+          loader_hide();
+          },
+      error:function(err)
+          {
+            console.log('TOKEN EXPIREING err: '+err);
+            loader_hide();
+          }
+      });
+  }
+// END: SSO EXPIREING TOKEN------------------------------------------->
+// SSO ------------------------------------------------------------------->
+
+
+ // ================ START:-   FUNCTION (loader) PRE LOADER SHOW  ====================>
+ function loader() 
+  {
+    document.getElementById('please_wait').style.display='grid';
+  }
+
+// ================ END :-  / FUNCTION (loader) PRE LOADER SHOW  ====================>
+
+
+// ================ START:-   FUNCTION (loader) PRE LOADER HIDE AFTER PAGE LOADED  ====================>
+  function loader_hide()
+  {
+    document.getElementById('please_wait').style.display='none';
+  }
+
+// ================ END :-   / FUNCTION (loader) PRE LOADER HIDE AFTER PAGE LOADED  ====================>
+
+</script>
+
+<body style="  margin:0;
+height: 100%;
+width: 100%;
+padding:0;
+box-sizing:border-box;
+overflow:hidden;
+display: grid;
+place-items: center;">
+
+<!-- =============== / Spinner For data proccessing ===========================-->
+<div style="
+position:fixed;
+top:0px;
+background:rgb(60, 60, 60,.3);
+height:100vh;
+width:100vw;
+padding:0px;
+margin:0px;
+z-index:9999999;
+opecity:0.5;
+display:grid;
+place-items:center;
+" 
+id="please_wait">
+
+    <div class="spinner-border text-info " role="status" id="loader2" style="font-size: 30px;height:100px;width:100px;">
+        <span class="visually-hidden">Please&nbsp;wait...</span>
+    </div>
+
+</div>
+<!-- =============== / Spinner For data proccessing ===========================--> 
+
+
+<iframe src='' id="geotab_reports_login_iframe"  title='xtract iframe test' style="height:100vh;width:100%;padding:0;"></iframe>
+</body>
+</html>

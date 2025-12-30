@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet"> -->
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+
+    <link rel="stylesheet" href="https://geotabreports.com/static/Zenith/index.css">
+
+</head>
+
+<body style="padding: 0;margin: 0;background: #F9FAFB;">
+    <!-- =============== / Spinner For data proccessing ===========================-->
+    <div style="
+position:fixed;
+top:0px;
+background:rgb(60, 60, 60,.7);
+height:100vh;
+width:100vw;
+padding:0px;
+margin:0px;
+z-index:9999999;
+opecity:0.5;
+display:grid;
+place-items:center;
+align-content: center;
+gap: 20px;
+" id="please_wait">
+
+        <div class="spinner-border text-info " role="status" id="loader2"
+            style="font-size: 15px;height:50px;width:50px;">
+
+        </div>
+        <h6 style="color:#0dcaf0 !important;">Just a moment..</h6>
+
+    </div>
+
+
+    <!-- =============== / Spinner For data proccessing ===========================-->
+    <div class="container-fluid">
+
+        <!-- Page Header -->
+        <div class="row" style="position:sticky; top:0; z-index:9999 !important; height: 10vh;">
+            <div class="col-md-12"
+                style="padding: 5px;text-align:center;width:100%;background-color:#0e0d0d;color:#ffffff;" hidden>
+                <span class="p-2" id="username"
+                    style="width: 100%;font-size:18px;font-weight:bold;text-align:center;color:#ffffff !important;">
+                </span>
+            </div>
+
+            <div style="display: flex; justify-content:space-between; align-items:center;background: #1e4081;">
+                <div class="px-2 py-0">
+                    <img src="https://geotabreports.com/static/images/logo.png" />
+                    <img src="https://geotabreports.com/static/images/logo-text.png" style=" filter: invert(100%);" />
+                </div>
+
+                <!-- <span  style="position: absolute;top:1%;right:1%;color: #ffffff;" id="username"></span> -->
+                 <div style="
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+">
+                <span style="color: #0dcaf0;font-size: 25px;position: relative;" onclick="scrollToColoredDiv()"> <span >&#128276;</span> <span style="min-height: 25px;min-width: 25px;background-color: red;color: white;position: absolute;left: 10px;top: -1px;border-radius: 50%;text-align: center;display: grid;place-items: center;font-size: 10px;" id="all_unread_counts"></span> </span>
+                <span onclick="allMessages()" style="color: #0dcaf0;font-size: 25px;" id="refresh_inbox">&#x21bb</span>
+                <span onclick="refresh_conversation()" style="color: #0dcaf0;;display: none;font-size: 25px;"
+                    id="refresh_conversation">&#x21bb</span>
+                </div>
+
+
+                <!-- <span onclick="allMessages()" style="color: #0dcaf0;font-size: 25px;" id="refresh_inbox">&#x21bb</span> -->
+                <!-- <span onclick="refresh_conversation()" style="color: #0dcaf0;;display: none;font-size: 25px;"
+                    id="refresh_conversation">&#x21bb</span> -->
+                <!-- <span onclick="allMessages()" style="color: #0dcaf0;">&#x21bb Refresh</span> -->
+            </div>
+
+        </div>
+
+
+
+
+
+        <div class="row" style="padding: 0px; min-height: 90vh;">
+            <!-- Home  -->
+            <div id="home" class="py-2" style="height: 100%;">
+                <table id="inboxData" style="width: 100%;" cellpadding="4"></table>
+            </div>
+            <!-- /Home  -->
+
+
+            <!--Reply Container-->
+            <div id="replayContainer" style="display: none;padding: 0;margin: 0;height: 100%;">
+
+
+                <!-- msg header  -->
+                <div class="heading-01-mobile"
+                    style="width:100%; line-height: 1; background:#005AA8; max-height: auto;min-height: 60px; padding: 2px;position: sticky;top: 10%;z-index: 99 !important;">
+                    <div style="width:100%; display:flex; height:100%; padding:10px">
+                        <div style="height:100%; display:grid; place-items:center;">
+                            <div
+                                style="width:46px; height:46px; border-radius:100%; background:#E6EBEF; display:grid; place-items:center;">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJMr71xaFwZUgwNGf4F3kZ5dixAqVpm4bLFQ&s"
+                                    height="18px" width="18px" style="mix-blend-mode: multiply; opacity: 0.5;" />
+                            </div>
+                        </div>
+                        <div style="width:100%; padding-left: 15px;">
+                            <div id="mainSubjectId" hidden></div>
+                            <div id="mainSenderId" hidden></div>
+                            <div style="width:100%; height:100%; display: grid;">
+                                <div style="width:80%;display:flex;align-items:center;font-size:18px;font-weight:600;color:#FFFFFF;margin-bottom: 5px;line-height: 18px;"
+                                    id="mainSubject"></div>
+                                <div style="width:80%; display:flex; align-items:center; font-size:16px; font-weight:normal; color:#FFFFFF;margin-bottom: 5px;"
+                                    id="mainSender"></div>
+                            </div>
+                        </div>
+                        <div style="cursor: pointer;color: var(--accents-error--detail); font-size: 18px; display: none;"
+                            onclick="home()" id="back_btn">
+                            <div style="display: grid;place-items: center; height: 100%;">
+                                <!-- <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRfTAvszlLzz7EqVf2MOzfbKTFWuPIFRlxaA&s" style=" mix-blend-mode: multiply;height: 25px;" /> -->
+                                <svg fill="#ffffff" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg"
+                                    xmlns:xlink="http://www.w3.org/1999/xlink" width="18px" height="16px"
+                                    viewBox="-45.67 -45.67 548.05 548.05" xml:space="preserve"
+                                    transform="matrix(1, 0, 0, 1, 0, 0)rotate(0)" stroke="#ffffff">
+                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"
+                                        stroke="#CCCCCC" stroke-width="0.9134160000000001"></g>
+                                    <g id="SVGRepo_iconCarrier">
+                                        <g>
+                                            <g>
+                                                <path
+                                                    d="M444.389,160.832c-0.036-0.332-0.097-0.649-0.214-1.284c0.214-3.801-0.106-7.196-0.97-10.364 c-5.443-20.066-16.3-35.317-32.26-45.316c-9.729-6.093-21.292-9.064-35.358-9.064c-2.392,0-4.783,0.089-7.175,0.241 c-2.62-0.604-5.18-0.912-7.811-0.932c-62.276-0.536-101.788,1.378-143.958,3.443c-31.996,1.569-65.041,3.187-110.783,3.895 c10.222-13.573,19.301-26.697,27.652-39.986c6.434-10.229,7.01-21.231,1.623-30.971c-6.058-10.966-18.776-18.329-31.656-18.329 c-11.283,0-20.977,5.538-27.299,15.6c-17.991,28.62-39.882,56.538-66.928,85.349c-7.871,8.389-10.846,18.839-8.439,29.114 c0.724,7.129,4.207,13.848,10.077,19.428c34.518,32.793,61.241,60.489,84.104,87.154c6.188,7.221,13.848,11.034,22.14,11.034 c12.309,0,24.496-8.526,30.331-21.206c5.804-12.624,3.92-25.945-5.174-36.554c-8.511-9.927-17.631-20.03-28.302-31.346 c2.61,0.272,5.705,0.401,9.318,0.401c14.071,0,33.154-2.064,47.09-3.577c7.29-0.79,13.586-1.473,16.577-1.559 c14.985-0.46,22.084-0.963,28.947-1.453c6.787-0.482,13.802-0.978,28.544-1.439c52.531-1.638,67.521-1.696,117.189-1.866 l6.652-0.025l0.01,0.066l0.563-0.025c1.731,0,3.28,0.716,4.732,2.188c11.761,11.908,11.146,63.62,10.842,88.479 c-0.076,6.53-0.137,11.689-0.01,14.854c0.746,17.798,1.314,35.611,1.894,53.405c0.975,30.279,1.99,61.596,3.813,92.368 c1.244,21.002,18.581,31.991,35.063,31.991c9.45,0,18.164-3.493,23.907-9.582c5.459-5.794,8.059-13.649,7.516-22.714 c-1.655-28.03-2.742-60.144-3.9-94.146C450.889,263.123,448.964,206.28,444.389,160.832z">
+                                                </path>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /msg header  -->
+
+                <!-- msg container  -->
+                <div style="width:100%; height: 70%; overflow-y: auto; margin-bottom: 25px; margin-top:80px;">
+                    <table style="width: 100%;" id="msgBox">
+                    </table>
+                </div>
+                <!-- /msg container  -->
+
+                <!-- send msg -->
+                 <div
+                    style="width: 100%;height: 10%;border-radius: 50px;position: fixed;margin-left: 10px;margin-right: 10px;bottom: 0;display: flex;justify-content: space-between;align-items: center;">
+                     <input name="newMsg" id="newMsg" placeholder="Enter Message"
+                        style="width: 84%;height: 45px;/* resize: none; */padding-left: 24px;border-radius: 50px 0px 0px 50px;border-top: 1px solid #C0CCD8;border-bottom: 1px solid #C0CCD8;border-left: 1px solid #C0CCD8;border-right: none;font-size:14px;"
+                        onkeydown="enterToSendMsg(event)" />
+                    <button
+                        style="width:15%; position: absolute; right: 0;margin-right:20px; border-radius: 0px 50px 50px 0px; height:45px; border-top: 1px solid #C0CCD8; border-bottom: 1px solid #C0CCD8; border-left: none; border-right: 1px solid #C0CCD8"
+                        id="sendMsgBtn" onclick="sendMsgs('newMsg')">
+
+                        <img src="https://geotabreports.com/static/images/Icon-core-send.png"
+                            alt="" 
+                            style="margin: 0px;">
+                    </button>
+                </div>
+            </div>
+            <!-- /send msg -->
+
+            <!-- /Reply Container -->
+
+
+            <!-- Container fluid end -->
+
+            <div>
+
+                <script>
+
+                    var Loginusername = '';
+                    var username = '';
+                    var history_data = '';
+                    var deviceId = '';
+                    // var base_url='http://localhost:8000/';
+                    var base_url='https://geotabreports.com/';
+                    //var base_url = 'https://stagingui.geotabreports.com/';
+                    var add_ins_name = 'Railworks | JS error';
+                    var error_url = '';
+                    var CurrentDeviceId = '';
+
+                    function HandleInbox(converstaion_id, subjectid, subjectName, msgText, is_read = false, recievedDate = '',totalUnreadMessages=0) {
+                        recievedDate = tmzone(recievedDate);
+                        recievedDate = formatIfToday(recievedDate);
+                        let dvbackgroundColor = (is_read) ? '#fff' : '#C0CCD8';
+                        let totalUnreadMessagesCounts='';
+                        if(totalUnreadMessages > 0)
+                        {
+                            totalUnreadMessagesCounts=` <div style="position:absolute;bottom: 11px;right:2px;display: grid;place-items: center;
+  background-color: red;
+  color: white;
+  padding: 4px 8px;
+  text-align: center;
+  border-radius: 5px;" hidden>${totalUnreadMessages}</div>`;
+                            // totalUnreadMessagesCounts=` <div style="height:fit-content;padding: 4.5px;background: #F44336;color: #f4f8f9;position:absolute;bottom: 11px;right:2px;border-radius: 100%;display: grid;place-items: center;">${totalUnreadMessages}</div>`;
+                        }
+                        totalUnreadMessages
+                        let inboxmsg = '';
+
+                        // msgText=encodeURIComponent(msgText);
+                        // subjectName=encodeURIComponent(subjectName);
+
+                        inboxmsg = `<!--Inbox msg tempalte 2-->
+        <tr>
+            <td>
+                <div style="width:100%; margin-bottom:5px; border:1px solid #C0CCD8;display:flex;height:80px;border-radius:5px;padding:2px;background:${dvbackgroundColor}" id="msgTemplate${converstaion_id}" onclick="replayMsg(this.id,'${subjectid}')">
+                    <div style="height:100%;display:grid;place-items:center;padding:2px;">
+                        <div style="width:66px;height:66px;border-radius:100%;background:#E6EBEF;display:grid;place-items:center;">
+                           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJMr71xaFwZUgwNGf4F3kZ5dixAqVpm4bLFQ&s" height="26px" width="26px" style=" mix-blend-mode: multiply; opacity: 0.5;"/>  
+                        </div>  
+                    </div>
+                    <div style="width:100%;position:relative;">
+                        <div style="width:100%; height:50%; display:flex; align-items:center;">
+                                <div style="width:60%; padding-left:12px; display:flex; align-items:center; font-size:18px; font-weight: bold; color:#005AA8;" id="subjects_${converstaion_id}"></div>
+                                <div style="width:40%; display:flex; align-items:center; justify-content: end; font-size: 11px; padding: 5px;  color:#2A343D;">${recievedDate}</div>
+                        </div>
+                        <div style="width:100%; padding-left:12px; height:50%; font-size:16px;  font-weight: normal; color:#4E677E; overflow:hidden;line-height:1;" id="msg_${converstaion_id}">
+                        </div>
+                        
+                    ${totalUnreadMessagesCounts}
+                    </div>
+                </div>
+            </td>
+            </tr>`;
+                        subjects = subjectName;
+                        msg = msgText;
+                        document.getElementById('inboxData').insertAdjacentHTML('beforeend', inboxmsg);
+                        strictlentghStr(subjects, `subjects_${converstaion_id}`, 12);
+                        strictlentghStr(msg, `msg_${converstaion_id}`, 50);
+                    }
+
+
+
+                    function appendLeftSideMsg(msg, sentDate) {
+                        // sentDate=us_date_time_formate(sentDate);
+                        let leftSideMsg = `
+                    <!-- left side msg -->
+                    <tr>
+                    <td >  
+                        <div style="font-size: 11px; font-weight: normal; color: #8DA4B9; width: 100%; text-align: center; padding:5px; "class="px-2">${sentDate}</div> 
+                        <div style="
+    align-items: flex-end;
+    display: flex;
+    justify-content: start;
+">
+                        <div class="leftSideMsg m-3" style="background:#ffffff; font-size:16px; font-weight:normal; line-height:18px; color:#4E677E; min-width:30%; max-width: 80%; border:1px solid #C0CCD8; padding: 10px; border-radius: 5px 0px 5px 5px; margin: 5px; word-break: break-word; white-space: normal;" >
+                            ${msg}
+                          <!-- <div style="font-size: 9px;width: 100%;text-align: right;">${sentDate}</div> -->
+                        </div>
+                        </div>
+                    </td>
+                    </tr>
+                    <!-- /left side msg -->`;
+                        document.getElementById('msgBox').insertAdjacentHTML('beforeend', leftSideMsg);
+                    }
+
+                    function appendRightSideMsg(msg, sentDate) {
+                        // sentDate=us_date_time_formate(sentDate);
+                        let rightSideMsg = `
+                    <!-- left side msg -->
+                    <tr>
+                    <td > 
+                       <div style="font-size: 11px; font-weight: normal; color: #8DA4B9; width: 100%; text-align: center; padding:5px; "class="px-2">${sentDate}</div> 
+                        <div style="
+    align-items: flex-end;
+    display: flex;
+    justify-content: end;
+">
+                        <div class="leftSideMsg m-3" style="background:#ffffff; font-size:16px; font-weight:normal; line-height:18px; color:#4E677E; min-width:30%; max-width: 80%; border:1px solid #C0CCD8; padding: 10px; border-radius: 5px 0px 5px 5px; margin: 5px; word-break: break-word; white-space: normal;" >
+                            ${msg}
+                              <!-- <div style="font-size: 9px;width: 100%;text-align: right;">${sentDate}</div> -->
+                        </div>
+                        </div>
+                    </td>
+                    </tr>
+                    <!-- /left side msg -->`;
+                        document.getElementById('msgBox').insertAdjacentHTML('beforeend', rightSideMsg);
+                    }
+
+
+
+
+                    function enterToSendMsg(event) {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            getMsg = document.getElementById('newMsg').value;
+                            getMsg = (getMsg) ? getMsg.trim() : '';
+                            if (getMsg) {
+                                document.getElementById("sendMsgBtn").click();
+                            }
+                        }
+                    }
+
+
+                    async function sendMsgs(msgElementId) {
+                        subjectID = document.getElementById('mainSubjectId').innerText;
+                        reciever_geotab_id = document.getElementById('mainSenderId').innerText;
+                        let newMsg = document.getElementById(msgElementId).value;
+                        newMsg = (newMsg) ? newMsg.trim() : '';
+                        if (newMsg && subjectID && reciever_geotab_id) {
+                            if (newMsg.length > 0) {
+                                await replyMsg(reciever_geotab_id, subjectID, newMsg);
+                            }
+                        }
+                    
+                        document.getElementById(msgElementId).value = '';
+                        scrollToLastRow();
+                    }
+
+                
+
+
+                    function strictlentghStr(msgs, getElmentId, maxChars = 100) {
+                        new_msg = (msgs) ? msgs.trim() : '';
+                        if (new_msg.length > maxChars) {
+                            new_msg = msgs.substring(0, maxChars) + "...";
+                        }
+                        document.getElementById(getElmentId).innerHTML = new_msg;
+                    }
+
+
+
+                    function scrollToLastRow() {
+                        const table = document.getElementById("msgBox");
+                        const rows = table.getElementsByTagName("tr");
+                        if (rows.length > 0) {
+                            rows[rows.length - 1].scrollIntoView({ behavior: "smooth" });
+                        }
+                    }
+
+
+                    function home() {
+
+                        document.getElementById('home').style.display = 'block';
+
+                        document.getElementById('refresh_inbox').style.display = 'block';
+                        document.getElementById('refresh_conversation').style.display = 'none';
+
+                        document.getElementById('replayContainer').style.display = 'none';
+                        document.getElementById('back_btn').style.display = 'none';
+                        //document.getElementById('msgCountsContainer').style.display='flex';
+
+                        document.getElementById('msgBox').innerHTML = '';
+                        document.getElementById('mainSender').innerHTML = '';
+                        document.getElementById('mainSubject').innerHTML = '';
+                        document.getElementById('mainSubjectId').innerHTML = '';
+                        document.getElementById('mainSenderId').innerHTML = '';
+                        allMessages();
+                    }
+
+
+                    function replayMsg(msgElementId, subjectID) {
+                        try {
+                            getConversation(subjectID);
+                        } catch (err) {
+                            console.log(err);
+                        }
+
+                        document.getElementById(msgElementId).style.background = 'None';
+                        //document.getElementById(msgElementId).style.background='var(--backgrounds-content-1)';
+                        document.getElementById('home').style.display = 'none';
+                        document.getElementById('refresh_inbox').style.display = 'none';
+                        document.getElementById('refresh_conversation').style.display = 'block';
+                        document.getElementById('replayContainer').style.display = 'block';
+                        document.getElementById('back_btn').style.display = 'block';
+                        //document.getElementById('msgCountsContainer').style.display='none';
+
+                    }
+
+
+
+
+                    // /scheduler/drive-app-messages
+                    async function allMessages(loader = true) {
+                        let totalUnreadMsges=0;
+                        document.getElementById('all_unread_counts').innerText=totalUnreadMsges;
+                        console.log('fetching all messages ...');
+                        if (loader) {
+                            document.getElementById('please_wait').style.display = 'grid';
+                        }
+                        // document.getElementById('inboxData').innerHTML='';
+                        var bodydata = {
+                            username: username,
+                        };
+                        let upload_url = base_url + `scheduler/drive-app-messages`;
+                        try {
+                            await fetch(upload_url, {
+                                method: "POST",
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(bodydata),
+                            }).then((response) => response.json())
+                                .then((data) => {
+                                    let msg_data = {}
+                                    try {
+                                        msg_data = data?.data;
+                                        if(msg_data.length===0){
+                                            let inbox1=document.getElementById('home');
+                                            inbox1.innerHTML = '';
+                                            let span=document.createElement('div');
+                                            span.innerHTML = "You don’t have any messages at the moment.";
+                                            span.setAttribute('style', 'position:absolute; top:50%; left:16%; right:16%;font-size: 12px; font-weight: normal; color: #8DA4B9;text-align:center; ')
+                                            inbox1.appendChild(span);
+                                        }
+                                        if (msg_data) {
+                                            document.getElementById('inboxData').innerHTML = '';
+                                            for (getmsg of msg_data) {
+                                                // is_not_read
+                                                is_read = (getmsg?.total_unread_messages > 0) ? 0 : 1;
+                                                HandleInbox(getmsg?.id, getmsg?.subject_id, getmsg?.subjectName, getmsg?.message_body, is_read, getmsg?.sent_at,getmsg?.total_unread_messages);
+                                                //  HandleInbox(getmsg?.id,getmsg?.subject_id,getmsg?.subjectName,getmsg?.message_body,getmsg?.is_read,getmsg?.sent_at);
+                                                try{
+                                                   totalUnreadMsges=totalUnreadMsges+parseInt(getmsg?.total_unread_messages);
+                                                }catch(err)
+                                                {
+                                                    console.log(err);
+                                                }
+
+                                            }
+                                            document.getElementById('all_unread_counts').innerText=totalUnreadMsges;
+                                        }
+                                          
+                                        
+                                        if (loader) {
+                                            document.getElementById('please_wait').style.display = 'none';
+                                        }
+                                    } catch (err) {
+                                        console.log(err.message);
+                                        if (loader) {
+                                            document.getElementById('please_wait').style.display = 'none';
+                                        }
+                                    }
+                                });
+                        } catch (err) {
+                            console.log(err.message);
+                            if (loader) {
+                                document.getElementById('please_wait').style.display = 'none';
+                            }
+                        }
+
+                    }
+
+
+
+
+                    function refresh_conversation() {
+                        let subject_ID = document.getElementById('mainSubjectId').innerText;
+                        if (subject_ID) {
+                            getConversation(subject_ID);
+                        }
+                    }
+
+
+                    function refreshCurrentConversations() {
+                        console.log('fetching new conversation ...');
+                        var subject_id = document.getElementById('mainSubjectId').innerText;
+                        if (subject_id) {
+                            
+                            getConversation(subject_id, loader = false)
+                        }
+                    }
+
+
+                    async function getConversation(subjectID, loader = true) {
+                        
+                        if (loader) {
+                            document.getElementById('please_wait').style.display = 'grid';
+                        }
+                        var bodydata = {
+                            username: username,
+                            subject_id: subjectID
+                        };
+                        let upload_url = base_url + `scheduler/drive-app-get-conversation`;
+                        try {
+                            await fetch(upload_url, {
+                                method: "POST",
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(bodydata),
+                            }).then((response) => response.json())
+                                .then((data) => {
+                                    let msg_data = {}
+                                    try {
+                                        msg_data = data?.data;
+                                        userGeotabID = data?.userGeotabID;
+                                        if (msg_data) {
+                                            // document.getElementById('sendMsgBtn').style.background='red';
+                                            document.getElementById('sendMsgBtn').setAttribute('disabled',true);
+                                            document.getElementById('mainSubjectId').innerHTML = '';
+                                            document.getElementById('msgBox').innerHTML = '';
+                                            document.getElementById('mainSender').innerHTML = msg_data[0]?.senderName;
+                                            document.getElementById('mainSubject').innerHTML = msg_data[0]?.subjectName;
+                                            document.getElementById('mainSubjectId').innerHTML = msg_data[0]?.subject_id;
+                                            document.getElementById('mainSenderId').innerHTML = msg_data[0]?.sender_geotab_id;
+                                            for (getmsg of msg_data) {
+                                                senttAt = '';
+                                                senttAt = getmsg?.sent_at;
+                                                try {
+                                                    senttAt = tmzone(`${getmsg?.sent_at}`);
+                                                    senttAt = formatIfToday(senttAt);
+                                                } catch (err) {
+                                                    console.log(err);
+                                                }
+
+                                                try {
+                                                    //   if (getmsg?.reciever_geotab_id == userGeotabID || getmsg?.sender_geotab_id == userGeotabID )
+                                                    if (getmsg?.sender_geotab_id == userGeotabID) {
+                                                        // appendRightSideMsg(getmsg?.message_body,getmsg?.sent_at);
+                                                        appendRightSideMsg(getmsg?.message_body, senttAt);
+                                                    } else {
+                                                        //appendLeftSideMsg(getmsg?.message_body,getmsg?.sent_at);
+                                                        appendLeftSideMsg(getmsg?.message_body, senttAt);
+                                                    }
+                                                } catch (error) {
+                                                    console.log(error);
+                                                }
+                                            }
+                                            scrollToLastRow();
+                                            // document.getElementById('sendMsgBtn').style.background='green';
+                                            document.getElementById('sendMsgBtn').removeAttribute('disabled');
+                                        }
+                                        if (loader) {
+                                            document.getElementById('please_wait').style.display = 'none';
+                                        }
+                                    } catch (err) {
+                                        console.log(err.message);
+                                        if (loader) {
+                                            document.getElementById('please_wait').style.display = 'none';
+                                        }
+                                    }
+                                });
+                        } catch (err) {
+                            console.log(err.message);
+                            document.getElementById('mainSubjectId').innerHTML = '';
+                            document.getElementById('msgBox').innerHTML = '';
+                            document.getElementById('mainSender').innerHTML  = '';
+                            document.getElementById('mainSubject').innerHTML  = '';
+                            document.getElementById('mainSubjectId').innerHTML  = '';
+                            document.getElementById('mainSenderId').innerHTML  = '';
+
+                            if (loader) {
+                                document.getElementById('please_wait').style.display = 'none';
+                            }
+                        }
+
+                    }
+
+
+
+                    async function replyMsg(RecieverGeotabId, subjectId, msgbody) {
+                        document.getElementById('please_wait').style.display = 'grid';
+                        var bodydata = {
+                            username: username,
+                            Reciever_GeotabId: RecieverGeotabId,
+                            subject_id: subjectId,
+                            msg_box_text: msgbody
+                        };
+
+                        let upload_url = base_url + `scheduler/drive-app-driver-reply`;
+                        try {
+                            await fetch(upload_url, {
+                                method: "POST",
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(bodydata),
+                            }).then((response) => response.json())
+                                .then((data) => {
+                                    let msg_data = {}
+                                    try {
+                                        msg_data = data?.data;
+                                        if (msg_data) {
+                                            getConversation(subjectId);
+                                        }
+                                        //document.getElementById('please_wait').style.display='none';
+                                    } catch (err) {
+                                        console.log(err.message);
+                                        document.getElementById('please_wait').style.display = 'none';
+                                    }
+                                });
+                        } catch (err) {
+                            console.log(err.message);
+                            document.getElementById('please_wait').style.display = 'none';
+                        }
+                    }
+
+
+                    function us_date_time_formate(date) {
+                        const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                        try {
+                            date = date.replaceAll('T', ',');
+                        }
+                        catch (error) {
+                            console.log(error);
+                        }
+                        var date_spl = date.split(',');
+                        if(date_spl[0].includes('/'))
+                        {
+                            var date_spl2 = date_spl[0].split('/');
+                        }else if(date_spl[0].includes('-'))
+                        { 
+                          var date_spl2 = date_spl[0].split('-');
+                        }else{
+                            return date;
+                        }
+                        var date_month = date_spl2[0];
+                        var date_date = date_spl2[1];
+                        var date_year = date_spl2[2];
+                        var final_full_us_formate_date = month[(date_date-1)] + ' ' + date_month  + ',' + date_year + ' ' + date_spl[1];
+                        // var final_full_us_formate_date = month[(date_month - 1)] + ' ' + date_date + ',' + date_year + ' ' + date_spl[1];
+                        var time_split = date_spl[1].split(' ')
+
+                        try {
+                            var aMPm = (time_split[(time_split.length) - 1]).trim();
+                            var timearr = time_split[1].split(':')
+                            var timearrHour = timearr[0];
+                            if (parseInt(timearrHour) == 12 && aMPm.toUpperCase() == 'AM') {
+                                timearr[0] = '00'
+                                converted_time = timearr[0] + ':' + timearr[1] + ':' + timearr[2] + ' ' + aMPm.toUpperCase();
+                                final_full_us_formate_date = month[(date_month - 1)] + ' ' + date_date + ',' + date_year + ' ' + converted_time;
+                            }
+                        } catch (err) {
+                            console.log(err)
+                        }
+                        return final_full_us_formate_date;
+                    }
+
+
+                    function tmzone(datetime, tmz = "", dateFormate = "") {
+                        if (datetime != '') {
+                            var dt = new Date(datetime);
+                            var dt2 = new Date(dt);
+                            let min_diff = dt.getTimezoneOffset();
+                            if (tmz == '') {
+                                if (min_diff < 0) {
+                                    dt2.setMinutes(dt.getMinutes() + parseInt(Math.abs(min_diff)));
+                                }
+                                else {
+                                    dt2.setMinutes(dt.getMinutes() - parseInt(Math.abs(min_diff)));
+                                }
+                            }
+                            var indianTimeZoneVal = dt2.toLocaleString('en-US', {
+                                                                                year: 'numeric',
+                                                                                month: 'short',
+                                                                                day: 'numeric',
+                                                                                hour: 'numeric',
+                                                                                minute: '2-digit',
+                                                                                hour12: true
+                                                                                });
+                          
+
+                            console.log('indianTimeZoneVal',indianTimeZoneVal);
+                            // full_date_us_formate = us_date_time_formate(indianTimeZoneVal);
+                            full_date_us_formate = indianTimeZoneVal;
+                            // full_date_us_formate = full_date_us_formate.replace(",", ", ");
+                            // try {
+                            //     full_date_us_formate = full_date_us_formate.replace(":00 ", " ");
+                            // } catch (err) {
+                            //     console.log(err);
+                            // }
+                            // full_date_us_formate=full_date_us_formate.replace(",", ", ");
+                            return full_date_us_formate;
+                         
+                        }
+                        return
+                    }
+
+
+
+                    function formatIfToday(dateStr) {
+                       
+                        try{
+                            const inputDate = new Date(dateStr);
+                            const now = new Date();
+                            // Strip time for comparison
+                            const inputDateOnly = new Date(inputDate.getFullYear(), inputDate.getMonth(), inputDate.getDate());
+                            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                            const yesterday = new Date(today);
+                            yesterday.setDate(today.getDate() - 1);
+    
+                            const timeOptions = { hour: 'numeric', minute: '2-digit', hour12: true };
+    
+                            if (inputDateOnly.getTime() === today.getTime()) {
+                                return 'Today ' + inputDate.toLocaleTimeString([], timeOptions);
+                            } else if (inputDateOnly.getTime() === yesterday.getTime()) {
+                                return 'Yesterday ' + inputDate.toLocaleTimeString([], timeOptions);
+                            } else {
+                                const dateOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+                                return inputDate.toLocaleDateString(undefined, dateOptions) + ' ' + inputDate.toLocaleTimeString([], timeOptions);
+                            }
+                        }catch(err)
+                        {
+                            console.log(err);
+                            return dateStr;
+                        }
+                    }
+
+                    function scrollToColoredDiv() {
+    const allDivs = document.querySelectorAll('div');
+    for (let div of allDivs) {
+        const bgColor = window.getComputedStyle(div).backgroundColor;
+        if (bgColor === 'rgb(192, 204, 216)') {  // #C0CCD8 in rgb
+            div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            break;
+        }
+    }
+}
+
+
+
+                    setTimeout(() => {
+      
+                        Loginusername = localStorage.getItem("geotabDrive_@store_users");
+                        if (!Loginusername) {
+
+                            LoginusernameArrSting = localStorage.getItem("geotabDrive_@store_activeUsers");
+                            try {
+                                Loginusername = LoginusernameArrSting.replace('["', '')
+                                Loginusername = Loginusername.replace('"]', '')
+                            } catch (err) {
+                                console.log(err);
+                            }
+
+                            if (!Loginusername) {
+                                LoginusernameArrSting = localStorage.getItem("geotabDrive_@active");
+                                try {
+                                    Loginusername = LoginusernameArrSting.replace('["', '')
+                                    Loginusername = Loginusername.replace('"]', '')
+                                } catch (err) {
+                                    console.log(err);
+                                }
+                            }
+                        } else {
+                            try {
+                                LoginusernameParsed = JSON.parse(Loginusername);
+                                Loginusername = Object.keys(LoginusernameParsed)[0];
+                            } catch (err) {
+                                console.log(err);
+                            }
+
+                        }
+
+                        // Loginusername = 'jbrown@railworks.com'
+                        // Loginusername = 'tcowan@railworks.com'
+                        // Loginusername = 'cpereira@pnrrailworks.com'
+                        // Loginusername = 'sqldriver'
+                        // Loginusername = 'jgarza'
+
+
+                        //Loginusername = 'jcorona'
+
+                        // if(!Loginusername)
+                        // {
+                        //     Loginusername=(Loginusername)?Loginusername:'sqldriver';  
+                        // }
+                        username = Loginusername;
+                        document.getElementById('username').innerHTML = Loginusername;
+
+                        allMessages();
+
+                    }, 3000);
+
+
+                          
+// // refresh inbox every minute
+ setInterval(()=>{allMessages(false)},60000);
+
+// // refresh converstaions every 40 seconds
+setInterval(()=>{refreshCurrentConversations()},15000);
+
+                </script>
+
+            </div>
+</body>
+
+
+</html>
